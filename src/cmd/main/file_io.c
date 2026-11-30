@@ -1,4 +1,5 @@
 #include <limits.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,6 +92,9 @@ moonbit_bytes_t statcheck_read_file(moonbit_bytes_t path, int32_t *ok_out) {
 
 MOONBIT_FFI_EXPORT
 int32_t statcheck_write_stdout(moonbit_bytes_t data) {
+#ifdef SIGPIPE
+  signal(SIGPIPE, SIG_IGN);
+#endif
   int32_t len = Moonbit_array_length(data);
   if (len > 0 && fwrite(data, 1, (size_t)len, stdout) != (size_t)len) {
     return 0;
@@ -100,6 +104,9 @@ int32_t statcheck_write_stdout(moonbit_bytes_t data) {
 
 MOONBIT_FFI_EXPORT
 int32_t statcheck_write_stderr(moonbit_bytes_t data) {
+#ifdef SIGPIPE
+  signal(SIGPIPE, SIG_IGN);
+#endif
   int32_t len = Moonbit_array_length(data);
   if (len > 0 && fwrite(data, 1, (size_t)len, stderr) != (size_t)len) {
     return 0;

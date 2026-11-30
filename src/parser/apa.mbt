@@ -552,12 +552,21 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
         if starts_another_test(chars, after_comma) {
           break
         }
-        // Check standalone `ns`
-        if match_ci_literal(chars, after_comma, "ns") is Some(after_ns) &&
-          (after_ns == chars.length() || !is_word_char(chars[after_ns])) {
+        // Check standalone `ns` (must match full value token; reject malformed e.g. `ns.5`)
+        let (cand_tok, after_cand) = read_value_token(chars, after_comma)
+        if cand_tok.to_lower() == "ns" {
           op = Some(Ns)
           p_raw = None
-          entry_end = after_ns
+          entry_end = after_cand
+          break
+        }
+        if cand_tok.length() > 2 &&
+          match_ci_literal(chars, after_comma, "ns") is Some(after_ns_prefix) &&
+          !is_ascii_alpha(chars[after_ns_prefix]) {
+          if parse_error is None {
+            parse_error = Some("invalid ns token '\{cand_tok}'")
+          }
+          entry_end = after_cand
           break
         }
         // Check `p <op> <val>` or `p = ns`
@@ -567,14 +576,6 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
           let op_pos = skip_ws(chars, after_comma + 1)
           if match_compare_op(chars, op_pos) is Some((parsed_op, after_op)) {
             let val_pos = skip_ws(chars, after_op)
-            if parsed_op is Eq &&
-              match_ci_literal(chars, val_pos, "ns") is Some(after_ns) &&
-              (after_ns == chars.length() || !is_word_char(chars[after_ns])) {
-              op = Some(Ns)
-              p_raw = None
-              entry_end = after_ns
-              break
-            }
             if starts_another_test(chars, val_pos) {
               op = Some(parsed_op)
               if parse_error is None {
@@ -584,6 +585,12 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
               break
             }
             let (p_tok, after_p) = read_value_token(chars, val_pos)
+            if parsed_op is Eq && p_tok.to_lower() == "ns" {
+              op = Some(Ns)
+              p_raw = None
+              entry_end = after_p
+              break
+            }
             op = Some(parsed_op)
             if p_tok.is_empty() {
               if parse_error is None {

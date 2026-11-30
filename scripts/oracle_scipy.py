@@ -784,6 +784,62 @@ def verify_cli_e2e(binary: Path, repo_root: Path) -> None:
         assert j_inc["results"][0]["p_point"] is None and j_inc["results"][0]["reason"]
         checks += 2
 
+        # 4b. Gate 2 regression: malformed APA `p = ns.5` and standalone `ns.5` must return
+        # Incomplete with reason and exit 1 under --strict, while valid `p = ns.` stays ok
+        # and a semicolon-separated follow-up test is still recovered.
+        for label, body in (
+            ("p_eq_ns_5", "z = 1.96, p = ns.5; t(28) = 2.20, p = .036.\n"),
+            ("bare_ns_5", "z = 1.96, ns.5; t(28) = 2.20, p = .036.\n"),
+        ):
+            f_ns = tmp / f"{label}.txt"
+            f_ns.write_text(body, encoding="utf-8")
+            p_ns = run_cli(binary, ["check", str(f_ns), "--strict", "--json"])
+            assert p_ns.returncode == 1 and p_ns.stderr == b"", (
+                f"{label}: expected exit 1, got rc={p_ns.returncode}, stderr={p_ns.stderr!r}"
+            )
+            j_ns = json.loads(p_ns.stdout.decode("utf-8"))
+            assert len(j_ns["results"]) == 2
+            assert j_ns["results"][0]["verdict"] == "Incomplete"
+            assert j_ns["results"][0]["p_point"] is None
+            assert isinstance(j_ns["results"][0]["reason"], str) and j_ns["results"][0]["reason"]
+            assert j_ns["results"][1]["verdict"] == "Consistent"
+            checks += 1
+
+        f_ns_dot = tmp / "ns_dot_valid.txt"
+        f_ns_dot.write_text("z = 0.50, p = ns.\nz = 0.50, ns.\n", encoding="utf-8")
+        p_ns_dot = run_cli(binary, ["check", str(f_ns_dot), "--strict", "--json"])
+        assert p_ns_dot.returncode == 0 and p_ns_dot.stderr == b""
+        j_ns_dot = json.loads(p_ns_dot.stdout.decode("utf-8"))
+        assert j_ns_dot["summary"]["total"] == 2 and j_ns_dot["summary"]["consistent"] == 2
+        checks += 1
+
+        # 4c. Gate 2 regression: real subprocess stdout broken-pipe (SIGPIPE) for both `check`
+        # and `table` with restore_signals=True must exit 2 with diagnostic on stderr.
+        for cmd_args in (
+            ["check", str(ex_clean_apa)],
+            ["table", str(ex_clean_csv)],
+        ):
+            r_fd, w_fd = os.pipe()
+            os.close(r_fd)
+            try:
+                p_pipe = subprocess.run(
+                    [str(binary), *cmd_args],
+                    stdout=w_fd,
+                    stderr=subprocess.PIPE,
+                    restore_signals=True,
+                    check=False,
+                )
+            finally:
+                os.close(w_fd)
+            err_s = p_pipe.stderr.decode("utf-8", "replace")
+            assert p_pipe.returncode == 2, (
+                f"broken pipe {cmd_args}: expected exit 2, got {p_pipe.returncode} (stderr={err_s!r})"
+            )
+            assert "stdout" in err_s.lower(), (
+                f"broken pipe {cmd_args}: expected stdout diagnostic in stderr, got {err_s!r}"
+            )
+            checks += 1
+
         # 5. Exit 2 error conditions for BOTH check and table (stderr non-empty, stdout empty)
         bad_utf8 = tmp / "bad_utf8.txt"
         bad_utf8.write_bytes(b"t(28) = 2.20, p = .036 \xff\xfe\n")

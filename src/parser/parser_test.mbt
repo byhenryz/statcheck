@@ -265,6 +265,32 @@ test "R3 adversarial APA and CSV boundaries preserve scoping, full numbers, reco
   assert_eq(excl[0].verdict, Consistent)
   assert_eq(excl[1].verdict, Consistent)
 
+  // Gate 2 regression: malformed `ns.5` (both `p = ns.5` and standalone `ns.5`) must NOT
+  // truncate to `ns`; must return Incomplete with reason and still recover following tests,
+  // while preserving valid sentence-ending `p = ns.` and `ns.`.
+  let ns_bad_eq = check_apa("z = 1.96, p = ns.5; t(28) = 2.20, p = .036.")
+  assert_eq(ns_bad_eq.length(), 2)
+  assert_eq(ns_bad_eq[0].verdict, Incomplete)
+  assert_true(ns_bad_eq[0].reason is Some(_))
+  assert_eq(ns_bad_eq[1].test_kind, Some(T))
+  assert_eq(ns_bad_eq[1].verdict, Consistent)
+
+  let ns_bad_bare = check_apa("z = 1.96, ns.5; t(28) = 2.20, p = .036.")
+  assert_eq(ns_bad_bare.length(), 2)
+  assert_eq(ns_bad_bare[0].verdict, Incomplete)
+  assert_true(ns_bad_bare[0].reason is Some(_))
+  assert_eq(ns_bad_bare[1].test_kind, Some(T))
+  assert_eq(ns_bad_bare[1].verdict, Consistent)
+
+  let ns_good_dot = check_apa(
+    "z = 0.50, p = ns. Also z = 0.50, ns. And z = 1.96, p = ns; t(28) = 2.20, p = .036.",
+  )
+  assert_eq(ns_good_dot.length(), 4)
+  assert_eq(ns_good_dot[0].verdict, Consistent)
+  assert_eq(ns_good_dot[1].verdict, Consistent)
+  assert_eq(ns_good_dot[2].verdict, ConsistentByRounding)
+  assert_eq(ns_good_dot[3].verdict, Consistent)
+
   // Missing p-value or stat immediately followed by next test: preserve first Incomplete + recover second
   let recov = check_apa("z = 1.96, p = t(28) = 2.20, p = .036")
   assert_eq(recov.length(), 2)
