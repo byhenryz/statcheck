@@ -32,16 +32,17 @@ APA 文本 / CSV 统计表
 ## 2. 高精度特殊函数（`src/special`）
 
 - **`ln_gamma(x)` 与 Stirling 修正项 `stirling_corr(x)`**：
-  - $x < 10$ 使用 15 项 Lanczos 近似（$g = 7$，精度 $\sim 10^{-15}$）；
+  - $0 < x \le 0.5$ 使用去极点级数 $\ln\Gamma(1+x) = -\gamma x - (\ln(1+x)-x) + \sum_{k=2}^{26}(-1)^k \frac{\zeta(k)-1}{k} x^k$ 再减 $\ln x$（在 $(0, 0.5]$ 全区间相对误差 $< 4\times 10^{-16}$，避免小参数下减去 $\ln(9!)$ 的相消）；
+  - $0.5 < x < 10$ 通过递推平移至 $y \ge 10$ 后减去 $\ln\prod(x+j)$；
   - $x \ge 10$ 使用精确 Stirling 展开 $\ln\Gamma(x) = (x - \frac12)\ln x - x + \frac12\ln(2\pi) + \Delta(x)$，其中 $\Delta(x)$ 由 Bernoulli 级数 8 项求值（截断误差 $< 10^{-16}$）。
 - **无相消对数前因子的 `beta_inc_xy(a, b, x, y)`**（显式传入互补对 $x$ 与 $y = 1 - x$）：
-  - 当 $a, b \ge 10$ 时，将 $a\ln x + b\ln y - \ln B(a,b)$ 直接重排为：
-    $$a\ln\!\left(1 + \frac{x b - y a}{a}\right) + b\ln\!\left(1 + \frac{y a - x b}{b}\right) + \tfrac12\ln\!\left(\frac{a b}{a+b}\right) - \tfrac12\ln(2\pi) - \Delta(a) - \Delta(b) + \Delta(a+b)$$
-    借助 `log1p` 消除大自由度（如 $\nu = 10{,}000$）下的大数相消；
-  - 当 $x \le \frac{a+1}{a+b+2}$ 时用修正 Lentz 连分数直接求 $I_x(a,b)$，否则反射求 $1 - I_y(b,a)$（上限 500 步，收敛容差 $10^{-15}$，未收敛返回 `Err(DidNotConverge)`）。
+  - 边界早返回仅检查 `x == 0.0` 与 `y == 0.0`，避免极小 $x$ 的补数 $y$ 舍入为 `1.0`（或极小 $y$ 的补数 $x$ 舍入为 `1.0`）时误返回边界值；
+  - 当 $a, b \ge 10$ 时，在接近均值区域借助 `ln1p_minus_u` 消除大自由度（如 $\nu = 10{,}000$）下的大数相消，并在极小 $x$ 或 $y$（$x(a+b) \le 0.5 a$ 或 $y(a+b) \le 0.5 b$）时直接取对数，避免 `ln1p(-1)` 退化；
+  - 当 $x \le \frac{a+1}{a+b+2}$ 时用修正 Lentz 连分数直接求 $I_x(a,b)$；否则反射求 $1 - I_y(b,a)$，其中 $b \le 0.1$ 分支经无相消 `ln_gamma_diff`、`stirling_corr_diff` 与 `-expm1(u)` 级数（`beta_inc_small_b_upper`）直接计算右尾，消除极小形状参数下的 $1 - I_y$ 相消（上限 `MAX_ITER = 2000`，收敛容差 $10^{-15}$，未收敛返回 `Err(DidNotConverge)`）。
 - **无相消 `gamma_q(a, x)` 与 `erfc(x)`**：
-  - 对 $a \ge 10$ 用 `log1p((x-a)/a) - (x-a)/a` 避免 $a\ln x - x - \ln\Gamma(a)$ 大数相消；
-  - $x < a + 1$ 用正则化级数求 $P(a,x)$ 后取 $1 - P(a,x)$，$x \ge a + 1$ 用修正 Lentz 连分数直接求右尾 $Q(a,x)$；
+  - 对 $0 < a \le 0.5$ 且 $x < a + 1$ 使用 Temme/Boost 无相消小形状公式 `gamma_q_small_a`（`-\operatorname{expm1}(a\ln x - \ln\Gamma(1+a))` 与交错级数），避免极小自由度下的 $1 - P(a,x)$ 大数相消；
+  - 对 $a \ge 10$ 用 `ln1p_minus_u((x-a)/a)` 避免 $a\ln x - x - \ln\Gamma(a)$ 大数相消；
+  - 其余 $x < a + 1$ 用正则化级数求 $P(a,x)$ 后取 $1 - P(a,x)$，$x \ge a + 1$ 用修正 Lentz 连分数直接求右尾 $Q(a,x)$；
   - `erfc(x)` 直接复用 $Q(\frac12, x^2)$（$x \ge 0$）与 $2 - \operatorname{erfc}(-x)$（$x < 0$）。
 - **5 类分布尾部**：
   - `t_pvalue(t, df, one_tailed)`：$t=0 \Rightarrow 1.0/0.5$；其余以 $x = \frac{\nu}{\nu+t^2}, y = \frac{t^2}{\nu+t^2}$ 求 $I_x(\frac\nu2, \frac12)$（双侧；单侧乘 $0.5$）。
@@ -63,5 +64,5 @@ APA 文本 / CSV 统计表
 
 ## 4. APA 词法扫描与 CSV 解析（`src/parser`）
 
-- **APA 扫描器**：逐行扫描（支持 LF/CRLF，行号从 1 起），在词边界识别 `t`、`F`、`chi2`/`χ²`/`χ2`/`chi-square`/`X2`、`z`、`r`（大小写不敏感）；支持紧邻前置 `one-tailed`/`one-sided` 与紧随 p 子句的括号/逗号单侧提示；允许在逗号后的 p 子句前跳过至多 2 个 `name = value` 效应量短语；遇到句末（保留小数点）、分号、换行、下一检验或超 2 个可跳字段即终止；已绑定检验骨架但参数或 p 子句无效/缺失时产出 `Incomplete` 并继续扫描后续条目。
-- **CSV 解析器**：去除可选单 UTF-8 BOM，支持 LF/CRLF，固定表头 `test,df1,df2,stat,op,p`（可选末列 `one_tailed`），拒绝引号/跨行/错误表头/列数不符（返回带首个错误行号的 `CsvStructureError`，CLI 退出 `2`）；跳过空白数据行并保留物理行号；字段语义错误（如未用自由度非空、非法数值/运算符/布尔值）产出该行 `Incomplete` 并继续解析。
+- **APA 扫描器**：逐行扫描（支持 LF/CRLF，行号从 1 起），在词边界识别 `t`、`F`、`chi2`/`χ²`/`χ2`/`chi-square`/`X2`、`z`、`r`（大小写不敏感）；支持紧邻前置 `one-tailed`/`one-sided` 与紧随 p 子句的括号/逗号单侧提示（包含无空格紧邻如 `.018(one-tailed)`）；值扫描保留数字间千分位逗号（如 `1,000` 交由 `parse_decimal` 拒为 `Incomplete` 而不截断），并在 `(`/ `[` / `!` / `?` 及句末 `.` 处断开；允许在逗号后的 p 子句前跳过至多 2 个 `name = value` 效应量短语；遇到句末、分号、换行、下一检验（含 `stat = <next>` 与 `p = <next>` 场景）或超 2 个可跳字段即终止；已绑定检验骨架但参数或 p 子句无效/缺失时产出 `Incomplete` 并恢复扫描后续条目。
+- **CSV 解析器**：去除可选单 UTF-8 BOM，支持 LF/CRLF，按物理行号升序单遍校验非法引号/裸 CR、固定表头 `test,df1,df2,stat,op,p`（可选末列 `one_tailed`）与每行列数，保证多处结构错误时稳定返回首个错误行号与原因（`CsvStructureError`，CLI 退出 `2`）；跳过空白数据行并保留物理行号；字段语义错误（如未用自由度非空、非法数值/运算符/布尔值）产出该行 `Incomplete` 并继续解析。

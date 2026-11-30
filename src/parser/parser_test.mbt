@@ -7,12 +7,14 @@ fn check_apa(
 }
 
 ///|
-fn verdict_to_r_flags(v : @interval.Verdict) -> (Bool, Bool) {
+/// Map a non-Incomplete verdict to R statcheck's (error, decision_error) pair.
+/// Returns None for Incomplete so missing/invalid entries never masquerade as consistent.
+fn verdict_to_r_flags(v : @interval.Verdict) -> (Bool, Bool)? {
   match v {
-    Consistent | ConsistentByRounding => (false, false)
-    Inconsistent => (true, false)
-    DecisionError => (true, true)
-    Incomplete => (false, false)
+    Consistent | ConsistentByRounding => Some((false, false))
+    Inconsistent => Some((true, false))
+    DecisionError => Some((true, true))
+    Incomplete => None
   }
 }
 
@@ -194,7 +196,7 @@ test "R5 15 golden cases match R statcheck 1.6.1 extraction and error/decision_e
     assert_eq(out[0].df1, df1)
     assert_eq(out[0].df2, df2)
     assert_eq(out[0].stat, Some(stat))
-    assert_eq(verdict_to_r_flags(out[0].verdict), (exp_err, exp_dec))
+    assert_eq(verdict_to_r_flags(out[0].verdict), Some((exp_err, exp_dec)))
   }
 
   // Multi-test sentence from test-extract-t-tests.R & spacing variation
@@ -202,8 +204,8 @@ test "R5 15 golden cases match R statcheck 1.6.1 extraction and error/decision_e
     "Both effects were very significant, t(28) = 2.20, p = .03, t(28) = 1.23, p = .04.",
   )
   assert_eq(multi.length(), 2)
-  assert_eq(verdict_to_r_flags(multi[0].verdict), (true, false))
-  assert_eq(verdict_to_r_flags(multi[1].verdict), (true, true))
+  assert_eq(verdict_to_r_flags(multi[0].verdict), Some((true, false)))
+  assert_eq(verdict_to_r_flags(multi[1].verdict), Some((true, true)))
 
   let spaced = check_apa(" t ( 28 ) = 2.20 , p = .03\nt(28)=2.20,p=.03\n")
   assert_eq(spaced.length(), 2)
@@ -214,22 +216,72 @@ test "R5 15 golden cases match R statcheck 1.6.1 extraction and error/decision_e
   let one_t = check_apa("t(28) = 2.20, p = .018 (one-tailed)")
   assert_eq(one_t.length(), 1)
   assert_eq(one_t[0].one_tailed, true)
-  assert_eq(verdict_to_r_flags(one_t[0].verdict), (false, false))
+  assert_eq(verdict_to_r_flags(one_t[0].verdict), Some((false, false)))
 
   // p = .05 boundary cases:
-  // (a) z = 1.96, p = .05 -> p_point ~ 0.049996 -> consistent in both R 1.6.1 and statcheck
-  let p05_ok = check_apa("z = 1.96, p = .05")
-  assert_eq(p05_ok.length(), 1)
-  assert_eq(verdict_to_r_flags(p05_ok[0].verdict), (false, false))
-  // (b) Documented semantic difference: t(28) = 2.20, p = .05 has reported interval [0.045, 0.055]
-  // crossing alpha = 0.05 -> PRD §2 requires Inconsistent (not DecisionError).
+  // (a) R 1.6.1 regex.R requires a leading character before z/Z; "Result: Z = 1.96, p = .05"
+  //     and critical t(28) = 2.0484, p = .05 (qt(.05/2, 28)) are consistent in both R 1.6.1 and statcheck.
+  let p05_z = check_apa("Result: Z = 1.96, p = .05")
+  assert_eq(p05_z.length(), 1)
+  assert_eq(verdict_to_r_flags(p05_z[0].verdict), Some((false, false)))
+  let p05_t = check_apa("t(28) = 2.0484, p = .05")
+  assert_eq(p05_t.length(), 1)
+  assert_eq(verdict_to_r_flags(p05_t[0].verdict), Some((false, false)))
+  // (b) MoonBit APA extension: line-start z without leading space is also extracted cleanly.
+  let p05_z_start = check_apa("z = 1.96, p = .05")
+  assert_eq(p05_z_start.length(), 1)
+  assert_eq(p05_z_start[0].verdict, Consistent)
+  // Verify Incomplete is excluded from the R (error, decision_error) mapping
+  assert_eq(verdict_to_r_flags(Incomplete), None)
+  // (c) Documented semantic difference: t(28) = 2.20, p = .05 has reported interval [0.045, 0.055]
+  // crossing alpha = 0.05 -> PRD §2 requires Inconsistent (true/false), whereas R 1.6.1
+  // (pEqualAlphaSig=FALSE) reports DecisionError (true/true).
   let p05_diff = check_apa("t(28) = 2.20, p = .05")
   assert_eq(p05_diff.length(), 1)
   assert_eq(p05_diff[0].verdict, Inconsistent)
+  assert_eq(verdict_to_r_flags(p05_diff[0].verdict), Some((true, false)))
 }
 
 ///|
-test "R3 adversarial APA and CSV boundaries preserve scoping and Incomplete reasons" {
+test "R3 adversarial APA and CSV boundaries preserve scoping, full numbers, recovery and first error line" {
+  // Gate 1 regressions: thousands-separated number must NOT be truncated to 1 (and recovery continues)
+  let comma_num = check_apa("z = 0, p = 1,000")
+  assert_eq(comma_num.length(), 1)
+  assert_eq(comma_num[0].verdict, Incomplete)
+  let comma_then_ok = check_apa("z = 0, p = 1,000, t(28) = 2.20, p = .036")
+  assert_eq(comma_then_ok.length(), 2)
+  assert_eq(comma_then_ok[0].verdict, Incomplete)
+  assert_eq(comma_then_ok[1].verdict, Consistent)
+
+  // Immediate `(one-tailed)` without space after p-value
+  let tight_hint = check_apa("t(28) = 2.20, p = .018(one-tailed)")
+  assert_eq(tight_hint.length(), 1)
+  assert_eq(tight_hint[0].one_tailed, true)
+  assert_eq(tight_hint[0].verdict, Consistent)
+
+  // Sentence-ending `!` and `?` do not corrupt p-value
+  let excl = check_apa("z = 1.96, p = .05! Also z = 1.96, p = .05?")
+  assert_eq(excl.length(), 2)
+  assert_eq(excl[0].verdict, Consistent)
+  assert_eq(excl[1].verdict, Consistent)
+
+  // Missing p-value or stat immediately followed by next test: preserve first Incomplete + recover second
+  let recov = check_apa("z = 1.96, p = t(28) = 2.20, p = .036")
+  assert_eq(recov.length(), 2)
+  assert_eq(recov[0].test_kind, Some(Z))
+  assert_eq(recov[0].verdict, Incomplete)
+  assert_eq(recov[1].test_kind, Some(T))
+  assert_eq(recov[1].verdict, Consistent)
+  let recov_one = check_apa("z = 1.96, p = one-tailed t(28) = 2.20, p = .018")
+  assert_eq(recov_one.length(), 2)
+  assert_eq(recov_one[0].verdict, Incomplete)
+  assert_eq(recov_one[1].one_tailed, true)
+  assert_eq(recov_one[1].verdict, Consistent)
+  let recov_stat = check_apa("t(28) = t(28) = 2.20, p = .036")
+  assert_eq(recov_stat.length(), 2)
+  assert_eq(recov_stat[0].verdict, Incomplete)
+  assert_eq(recov_stat[1].verdict, Consistent)
+
   // `, one-tailed` followed by a new test belongs to the NEXT test, not the previous one
   let scoped = check_apa(
     "t(28) = 2.20, p = .036, one-tailed t(28) = 2.20, p = .018.",
@@ -252,6 +304,27 @@ test "R3 adversarial APA and CSV boundaries preserve scoping and Incomplete reas
   assert_eq(mixed[3].verdict, Incomplete) // t missing df
   assert_eq(mixed[4].verdict, Incomplete) // p = 1.5 > 1
   assert_eq(mixed[5].verdict, Consistent) // scanning recovered cleanly
+
+  // Gate 1 CSV first-error-line regressions (asserting both line number and reason):
+  // (a) line 2 missing column + line 3 quote -> must report line 2 column count error
+  match
+    parse_stat_csv(
+      "test,df1,df2,stat,op,p\nz,,,1.96,=\nz,,,\"1.96\",=,.05\n",
+    ) {
+    Err(CsvStructureError(line, msg)) => {
+      assert_eq(line, 2)
+      assert_true(msg.contains("expected 6 columns"))
+    }
+    _ => fail("expected column count error on line 2 first")
+  }
+  // (b) line 1 bad header + line 2 quote -> must report line 1 header error
+  match parse_stat_csv("bad,header\nz,,,\"1.96\",=,.05\n") {
+    Err(CsvStructureError(line, msg)) => {
+      assert_eq(line, 1)
+      assert_true(msg.contains("invalid CSV header"))
+    }
+    _ => fail("expected bad header error on line 1 first")
+  }
 
   // CSV: ns with non-empty p -> Incomplete; chi2 with df2 -> Incomplete
   let csv =

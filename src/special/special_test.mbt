@@ -65,6 +65,61 @@ test "R4 deterministic extreme tails, large df=10000, invalid domains and precis
   let p_r = r_pvalue(0.071, 10000.0, false).unwrap()
   assert_true((p_r - 1.1706076958776005e-12).abs() / 1.1706076958776005e-12 < 1.0e-11)
 
+  // Gate 1 low-df / complement-near-1 / small-shape-gamma regression cases (verified vs mpmath & SciPy 1.18.0)
+  let cauchy_ref = 6.3661977236758135e-12 // 2 * atan(1e-11) / pi
+  let p_t_lowdf = t_pvalue(1.0e11, 1.0, false).unwrap()
+  assert_true((p_t_lowdf - cauchy_ref).abs() / cauchy_ref < 1.0e-12)
+  let p_f_lowdf = f_pvalue(1.0e22, 1.0, 1.0).unwrap()
+  assert_true((p_f_lowdf - cauchy_ref).abs() / cauchy_ref < 1.0e-12)
+  // Reverse complement near 1: t(28) = 1e-10 and F(1, 28) = 1e-20
+  let t_tiny_ref = 0.9999999999209206
+  let p_t_tiny = t_pvalue(1.0e-10, 28.0, false).unwrap()
+  assert_true((p_t_tiny - t_tiny_ref).abs() < 1.0e-13)
+  let p_f_tiny = f_pvalue(1.0e-20, 1.0, 28.0).unwrap()
+  assert_true((p_f_tiny - t_tiny_ref).abs() < 1.0e-13)
+  // Large a,b with very small x in log_beta_prefactor
+  let f_20_ref = 9.236120561650557e-46
+  let p_f_20 = f_pvalue(1.0e5, 20.0, 20.0).unwrap()
+  assert_true((p_f_20 - f_20_ref).abs() / f_20_ref < 1.0e-11)
+  // Small shape chi2(0.5, df=1e-11) -> SciPy 5.22141317222025e-12 (no 1-P cancellation)
+  let chi2_small_ref = 5.22141317222025e-12
+  let p_c_small = chi2_pvalue(0.5, 1.0e-11).unwrap()
+  assert_true((p_c_small - chi2_small_ref).abs() / chi2_small_ref < 1.0e-12)
+  // Small shape chi2 across x < a+1 / x >= a+1 boundary: chi2(2.0, 1e-11) and chi2(5.0, 1e-11)
+  let chi2_mid_ref = 1.0969196719832132e-12
+  let p_c_mid = chi2_pvalue(2.0, 1.0e-11).unwrap()
+  assert_true((p_c_mid - chi2_mid_ref).abs() / chi2_mid_ref < 1.0e-12)
+  let chi2_cf_ref = 1.245745893524352e-13
+  let p_c_small_cf = chi2_pvalue(5.0, 1.0e-11).unwrap()
+  assert_true((p_c_small_cf - chi2_cf_ref).abs() / chi2_cf_ref < 1.0e-12)
+  // Continuity across a = 0.5 and x = a + 1 boundaries
+  let p_c_b1 = chi2_pvalue(2.99, 1.0).unwrap()
+  assert_true((p_c_b1 - 0.08378016850333054).abs() / 0.08378016850333054 < 1.0e-12)
+  let p_c_b2 = chi2_pvalue(3.01, 1.0).unwrap()
+  assert_true((p_c_b2 - 0.08275229107235617).abs() / 0.08275229107235617 < 1.0e-12)
+  let p_c_b3 = chi2_pvalue(0.5, 1.0001).unwrap()
+  assert_true((p_c_b3 - 0.479540018540709).abs() / 0.479540018540709 < 1.0e-12)
+  // Small-df beta without 1 - I_y cancellation (F with tiny df1, t with tiny df)
+  let p_f_small_df1 = f_pvalue(1.0, 1.0e-11, 1.0).unwrap()
+  assert_true(
+    (p_f_small_df1 - 1.335736519113349e-10).abs() / 1.335736519113349e-10 <
+    1.0e-12,
+  )
+  let p_f_small_df1_big2 = f_pvalue(1.0, 1.0e-11, 100.0).unwrap()
+  assert_true(
+    (p_f_small_df1_big2 - 1.27272004344912e-10).abs() / 1.27272004344912e-10 <
+    1.0e-12,
+  )
+  let p_t_small_df = t_pvalue(1.0, 1.0e-11, false).unwrap()
+  assert_true((p_t_small_df - 0.9999999998664264).abs() < 1.0e-13)
+  // r-test near |r| -> 1 and |r| -> 0 (evaluated at exact IEEE-754 double values)
+  let p_r_tiny = r_pvalue(1.0e-10, 28.0, false).unwrap()
+  assert_true((p_r_tiny - 0.9999999995815513).abs() < 1.0e-13)
+  let p_r_near1 = r_pvalue(0.999999999999, 1.0, false).unwrap()
+  assert_true(
+    (p_r_near1 - 9.003063578293235e-7).abs() / 9.003063578293235e-7 < 1.0e-12,
+  )
+
   // Invalid domain errors
   assert_true(t_pvalue(1.0, 0.0, false) is Err(InvalidParameter(_)))
   assert_true(t_pvalue(1.0, -5.0, false) is Err(InvalidParameter(_)))

@@ -192,17 +192,50 @@ fn match_suffix_one_tailed(chars : Array[Char], pos : Int) -> Int? {
 
 ///|
 fn is_token_delim(ch : Char) -> Bool {
-  is_ws(ch) || ch == ',' || ch == ';' || ch == ')' || ch == ']'
+  is_ws(ch) ||
+  ch == ',' ||
+  ch == ';' ||
+  ch == ')' ||
+  ch == ']' ||
+  ch == '(' ||
+  ch == '[' ||
+  ch == '!' ||
+  ch == '?'
 }
 
 ///|
-/// Read a value token starting at `pos`, preserving internal decimal dots
-/// while stopping before a trailing sentence period followed by delimiter/EOL.
+/// Read a value token starting at `pos`:
+/// - keeps thousands-separator commas inside digits (e.g. `1,000`) intact so
+///   parse_decimal rejects them rather than truncating to `1`;
+/// - stops before sentence-ending `.`, `!`, `?` or immediate `(` (e.g. `.018(one-tailed)`).
 fn read_value_token(chars : Array[Char], pos : Int) -> (String, Int) {
   let mut end = pos
-  while end < chars.length() && !is_token_delim(chars[end]) {
-    if chars[end] == '.' {
-      if end + 1 == chars.length() || is_token_delim(chars[end + 1]) {
+  while end < chars.length() {
+    let ch = chars[end]
+    if ch == ',' {
+      // Keep `,` inside a digit run like `1,000` so thousands separators are never truncated.
+      if end > pos &&
+        is_ascii_digit(chars[end - 1]) &&
+        end + 1 < chars.length() &&
+        is_ascii_digit(chars[end + 1]) {
+        end += 1
+        continue
+      }
+      break
+    }
+    if is_token_delim(ch) {
+      break
+    }
+    if ch == '.' {
+      if end + 1 == chars.length() ||
+        is_ws(chars[end + 1]) ||
+        chars[end + 1] == ')' ||
+        chars[end + 1] == ']' ||
+        chars[end + 1] == '(' ||
+        chars[end + 1] == '[' ||
+        chars[end + 1] == ';' ||
+        chars[end + 1] == '!' ||
+        chars[end + 1] == '?' {
         break
       }
     }
@@ -449,6 +482,34 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
         continue
       }
       let stat_start = skip_ws(chars, cur + 1)
+      if starts_another_test(chars, stat_start) {
+        if has_parens {
+          let mut entry_start = pos
+          let mut local_one_tailed = false
+          if find_prefix_one_tailed(chars, pos, last_end) is Some(hint_start) {
+            entry_start = hint_start
+            local_one_tailed = true
+          }
+          entries.push({
+            line: line_no,
+            snippet: slice_chars(chars, entry_start, cur + 1),
+            test_kind: Some(kind),
+            df1_raw,
+            df2_raw,
+            stat_raw: None,
+            op: None,
+            p_raw: None,
+            tail: if local_one_tailed { LocalOneTailed } else { Default },
+            parse_error: Some("missing statistic before next test"),
+          })
+          last_end = cur + 1
+          pos = stat_start
+          continue
+        } else {
+          pos += 1
+          continue
+        }
+      }
       let (stat_tok, after_stat) = read_value_token(chars, stat_start)
       if !is_numeric_candidate(stat_tok) {
         if !has_parens {
@@ -512,6 +573,14 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
               op = Some(Ns)
               p_raw = None
               entry_end = after_ns
+              break
+            }
+            if starts_another_test(chars, val_pos) {
+              op = Some(parsed_op)
+              if parse_error is None {
+                parse_error = Some("missing p-value before next test")
+              }
+              entry_end = after_op
               break
             }
             let (p_tok, after_p) = read_value_token(chars, val_pos)

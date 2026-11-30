@@ -68,10 +68,33 @@ fn is_blank_ascii(s : String) -> Bool {
 }
 
 ///|
-/// Parse a structured CSV statistical table per PRD §3.
-/// Structural errors (missing/bad header, quotes, bare CR, wrong column count)
-/// return Err(CsvStructureError(line, message)); per-row field semantic errors
-/// produce Incomplete entries and continue parsing.
+fn validate_csv_line_chars(
+  raw : StringView,
+  followed_by_lf : Bool,
+  line_no : Int,
+) -> Result[String, CsvStructureError] {
+  let stripped = if followed_by_lf {
+    raw.strip_suffix("\r").unwrap_or(raw)
+  } else {
+    raw
+  }
+  let line_str = stripped.to_owned()
+  for ch in line_str {
+    if ch == '\r' {
+      return Err(CsvStructureError(line_no, "unsupported bare CR line ending"))
+    }
+    if ch == '"' {
+      return Err(
+        CsvStructureError(line_no, "quoted CSV fields are not supported"),
+      )
+    }
+  }
+  Ok(line_str)
+}
+
+///|
+/// Parse a structured CSV statistical table per PRD §3 in strict single-pass line order,
+/// so the earliest physical structural error line is always reported first.
 pub fn parse_stat_csv(
   text : String,
 ) -> Result[Array[@interval.StatEntry], CsvStructureError] {
@@ -89,32 +112,12 @@ pub fn parse_stat_csv(
     return Err(CsvStructureError(1, "empty CSV input: missing header"))
   }
 
-  let clean_lines : Array[String] = []
-  for i in 0..<line_count {
-    let raw = raw_lines[i]
-    let followed_by_lf = i < raw_lines.length() - 1
-    let stripped = if followed_by_lf {
-      raw.strip_suffix("\r").unwrap_or(raw)
-    } else {
-      raw
-    }
-    let line_str = stripped.to_owned()
-    for ch in line_str {
-      if ch == '\r' {
-        return Err(
-          CsvStructureError(i + 1, "unsupported bare CR line ending"),
-        )
-      }
-      if ch == '"' {
-        return Err(
-          CsvStructureError(i + 1, "quoted CSV fields are not supported"),
-        )
-      }
-    }
-    clean_lines.push(line_str)
+  // Validate line 1 (header) completely before inspecting any subsequent line.
+  let header_line = match
+    validate_csv_line_chars(raw_lines[0], 0 < raw_lines.length() - 1, 1) {
+    Ok(s) => s
+    Err(e) => return Err(e)
   }
-
-  let header_line = clean_lines[0]
   if is_blank_ascii(header_line) {
     return Err(CsvStructureError(1, "missing CSV header"))
   }
@@ -135,10 +138,15 @@ pub fn parse_stat_csv(
   }
   let expected_cols = if has_tail_col { 7 } else { 6 }
 
+  // Validate each data row in strictly ascending physical line order.
   let entries : Array[@interval.StatEntry] = []
-  for i in 1..<clean_lines.length() {
+  for i in 1..<line_count {
     let line_no = i + 1
-    let raw_line = clean_lines[i]
+    let raw_line = match
+      validate_csv_line_chars(raw_lines[i], i < raw_lines.length() - 1, line_no) {
+      Ok(s) => s
+      Err(e) => return Err(e)
+    }
     if is_blank_ascii(raw_line) {
       continue
     }
