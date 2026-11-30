@@ -1,0 +1,22 @@
+# statcheck 实施路线图（ROADMAP）
+
+> 执行规范：按里程碑顺序推进，每个里程碑先写对应验收测试（红）→ 最小实现（绿）→ 更新本表“状态与证据”→ `git commit`。接手方直接从首个非“已完成”行继续。
+
+| 里程碑 | 前置依赖 | 任务与产出 | PRD 验收项 | 验证方式 | 状态与证据 |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **M0 工程初始化** | Gate 0 通过；确认仓库命名 | `moon new` 初始化模块，独立 `git init -b main`，建立 `src/special`、`src/interval`、`src/parser`、`src/report`、`src/cmd/main` 骨架与公开 GitHub 仓 | — | `moon check && moon test` + `moon build --target native` | 已完成。独立 `git init -b main`、Apache-2.0 `LICENSE`、4 核心包与 Native CLI 骨架就绪，已同步 `README.md` 与 `TECH_DESIGN.md`；Native / JS / Wasm-GC `--deny-warn` 检查与测试（0/0 骨架）及 Native 骨架构建全部通过；已建公开 GitHub 仓 `z2823253773-p/statcheck`。 |
+| **M1 高精度特殊函数与 5 类分布** | M0 | 实现 `ln_gamma`、`beta_inc`、`gamma_q`、`erfc` 与 `t`/`F`/`chi2`/`z`/`r` 精确 $p$ 值计算；编写边界值与 200 组单调性/对称性性质测试 | R4 | `moon test`（覆盖小/大自由度、极端尾部、零 `NaN`/`Inf`、单双侧对称性） | 待做 |
+| **M2 舍入区间算术与一致性判定** | M1 | 实现小数位提取、统计量与 $p$ 值舍入区间算术及 5 档判定引擎（`Consistent` / `ConsistentByRounding` / `Inconsistent` / `DecisionError` / `Incomplete`） | R1, R2, R3 | `moon test`（覆盖舍入边界、决策反转、`p < .001`、`ns` 与非法参数） | 待做 |
+| **M3 APA 词法扫描器、CSV 解析与黄金用例** | M2 | 实现有界 APA 正文词法扫描器（支持 Unicode 与效应量跳过）、结构化 CSV 统计表解析器；编写 ≥ 12 个 R `statcheck` 黄金用例单测 | R1, R2, R3, R5 | `moon test` 全绿（Native / JS / Wasm-GC 三端全通过；黄金用例 100% 匹配） | 待做 |
+| **M4 报告器、Native CLI、`scipy` 对拍与文档** | M3 | 实现 `src/report`、`src/cmd/main`（`check`/`table` + `file_io.c`）、`examples/` 样例、`scripts/oracle_scipy.py`（300 组 `scipy.stats` 尾部对拍 + 30 组一致性与 CLI 端到端测试）与 `README.md` | R6 | `moon check && moon test`（三端）+ `moon build --target native` + `python3 scripts/oracle_scipy.py` 全通过 | 待做 |
+
+## 下一步及阻塞项
+
+- **当前第一步**：推进 M1（`src/special` 高精度特殊函数与 5 类分布尾部）。
+- **阻塞项**：无算法阻塞；M4 外部对拍需 Python `scipy`（仅开发验收阶段使用，不影响 MoonBit 核心构建与 `moon test`）。
+
+## 最终交付物及复现入口
+
+- 纯 MoonBit 核心库（`moon check && moon test` 在 Native / JS / Wasm-GC 零外部依赖一键验证）
+- Native CLI 与 `examples/` 下的 APA 论文片段、舍入边界、决策错误与 CSV 批量统计表样例
+- 外部 `scipy.stats` 高精度数值与一致性对拍脚本（`scripts/oracle_scipy.py`）
