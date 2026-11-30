@@ -84,6 +84,28 @@ python3 scripts/oracle_scipy.py
 - **独立区间一致性对拍**：`30/30` 通过（15 条 APA + 15 条 CSV，五档在两类输入中均全覆盖，五档判定与独立 Python `Decimal` + `scipy.stats` 参考完全一致，且可计算区间的 `p_point`/`p_lo`/`p_hi` 端点误差均 `< 1e-10`）。
 - **Native CLI 端到端**：`44/44` 场景通过（覆盖 `check`/`table` 的 `0`/`1`/`2` 退出码、文本与 JSON、默认与 `--strict`、4 组仓库样例、零匹配/仅表头、畸形 `ns.5` 与合法句末 `ns.`、读端关闭的 stdout 断管 `SIGPIPE`、非法 UTF-8、坏参数、越界 `--alpha` 与 CSV 首错行结构错误）。
 
+## Native CLI 吞吐基准
+
+```bash
+moon build --release --target native --deny-warn
+python3 scripts/benchmark.py
+```
+
+脚本只用 Python 标准库，可用 `--bin PATH` 指定已编译的 Native 二进制。种子 `20261130` 生成覆盖五类检验的 APA 段落和对应 CSV 表，APA 样例包含 Unicode 和效应量字段。每组先预热 1 次，再取 5 次端到端耗时的中位数，可用 `--repeats` 调整。计时包含进程启动、读取输入、计算、格式化及 stdout 接收。样例生成和报告校验在计时外完成。
+
+本机实测环境为 Apple M5（arm64）、macOS 26.4、MoonBit `0.10.4`、Python `3.14.6`，使用 release 构建。吞吐为条数除以未舍入的中位耗时。
+
+| 输入 | 输出 | 条数 | 中位耗时（ms） | 吞吐（条/秒） |
+| --- | --- | ---: | ---: | ---: |
+| APA | 文本 | 1000 | 10.31 | 96975 |
+| APA | JSON | 1000 | 8.42 | 118712 |
+| CSV | 文本 | 1000 | 5.34 | 187105 |
+| CSV | JSON | 1000 | 6.24 | 160268 |
+| APA | 文本 | 5000 | 27.68 | 180630 |
+| APA | JSON | 5000 | 32.83 | 152309 |
+| CSV | 文本 | 5000 | 18.84 | 265446 |
+| CSV | JSON | 5000 | 23.45 | 213203 |
+
 ## 生态查重与文档入口
 
 - Gate 0（2026-11-30）完成 Mooncakes 全量索引复查（4,146 个公开模块、4,159 个 Git 索引路径、27,630 条版本记录），未发现撞名或直接同类；Gate 1 复验已实跑 R `statcheck` 1.6.1 逐项匹配 24/24 条可比记录。
