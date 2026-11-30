@@ -36,6 +36,32 @@ moon build --target native --deny-warn
 
 实测结果：Native **14/14**（含 2 组 CLI 参数与运行白盒测试）、JS **12/12**、Wasm-GC **12/12** 全部零警告通过。
 
+## MoonBit 核心库调用
+
+将本仓库加入调用方模块的依赖。例如相邻检出时，在调用方的 `moon.mod.json` 中将 `deps` 下的 `z2823253773-p/statcheck` 配置为 `{ "path": "../statcheck" }`。
+
+在调用方的 `moon.pkg` 引入：
+
+```moonbit
+import {
+  "z2823253773-p/statcheck/parser",
+  "z2823253773-p/statcheck/interval",
+  "z2823253773-p/statcheck/report",
+}
+```
+
+```moonbit
+fn main {
+  let config = @interval.CheckConfig::default()
+  let results = @parser.parse_apa_text("t(28) = 2.20, p = .40").map(entry => {
+    @interval.check_entry(entry, config)
+  })
+  println(@report.format_json(results, config, "check", false))
+}
+```
+
+输出 JSON 中该条记录为 `DecisionError`。
+
 ## Native CLI 用法与样例
 
 ```text
