@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the verified MoonBit toolchain
+        run: |
+          # Pin the Gate 2 toolchain. The 1.0 candidate no longer reads moon.mod.json.
+          release=https://github.com/moonbit-community/moonbit-overlay/releases/download/v0.10.4%2B2cc641edf%2B75c7e1f
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "$release/moonbit-linux-x86_64.tar.gz" -o moonbit-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 "$release/moonbit-core.tar.gz" -o moonbit-core.tar.gz
+          sha256sum --check <<'CHECKSUMS'
+          31b7fc5cc78657964a6d545792ecd7fb8eed51b97c7431a17458b58734303381  moonbit-linux-x86_64.tar.gz
+          03ad55b99f3e431f3cb81b4e2bb28bb98173304e4a1b18a891ea027cabba5d1c  moonbit-core.tar.gz
+          CHECKSUMS
+
+          export MOON_HOME="$RUNNER_TEMP/moonbit"
+          mkdir -p "$MOON_HOME/lib"
+          tar -xf moonbit-linux-x86_64.tar.gz -C "$MOON_HOME"
+          tar -xf moonbit-core.tar.gz -C "$MOON_HOME/lib"
+          chmod +x "$MOON_HOME"/bin/* "$MOON_HOME/bin/internal/tcc"
+          export PATH="$MOON_HOME/bin:$PATH"
+          moon -C "$MOON_HOME/lib/core" bundle --warn-list -a --all
+          echo "MOON_HOME=$MOON_HOME" >> "$GITHUB_ENV"
+          echo "$MOON_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Install the SciPy oracle dependency
+        run: python3 -m pip install scipy==1.18.0
+
+      - name: Check and test Native, JS, and Wasm-GC
+        run: |
+          moon version --all
+          for target in native js wasm-gc; do
+            moon check --target "$target" --deny-warn
+            moon test --target "$target" --deny-warn
+          done
+
+      - name: Build the Native CLI
+        run: moon build --target native --deny-warn
+
+      - name: Verify example exit codes
+        run: |
+          check_example() {
+            local expected="$1" actual=0
+            shift
+            moon run --target native src/cmd/main -- "$@" || actual=$?
+            if [[ "$actual" -ne "$expected" ]]; then
+              printf 'Example %s returned %s; expected %s\n' "$*" "$actual" "$expected" >&2
+              return 1
+            fi
+          }
+
+          check_example 0 check examples/apa_clean.txt
+          check_example 1 check examples/apa_mixed.txt --json
+          check_example 0 table examples/table_clean.csv
+          check_example 1 table examples/table_batch.csv --one-tailed --json
+
+      - name: Run the SciPy oracle and CLI regressions
+        run: python3 scripts/oracle_scipy.py
