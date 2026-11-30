@@ -1,0 +1,5 @@
+Study 1 found a reliable main effect on accuracy, t(28) = 2.15, p = .04, and a borderline replication consistent after rounding, t(28) = 2.10, p = .05.
+In the directional follow-up, the treatment outperformed control, t(28) = 2.20, d = 0.42, p = .018 (one-tailed).
+Omnibus ANOVA confirmed the group difference, F(2, 45) = 3.45, p = .040, while the contingency analysis yielded χ²(3, N = 80) = 7.82, p = .05.
+Signed replication showed t(24) = −2.10, p = .046, correlation reached r(28) = .40, p = .029, and the standardized score gave z = 3.29, p < .001.
+The manipulation check was non-significant, z = 0.50, p = ns.

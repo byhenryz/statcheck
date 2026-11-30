@@ -1,0 +1,5 @@
+Experiment 1 was consistent with the reported statistic: t(28) = 2.15, p = .04.
+Experiment 2 lies on the rounding boundary and is consistent by rounding: t(28) = 2.10, p = .05.
+Experiment 3 has a same-side p-value inconsistency: F(2, 45) = 3.45, p = .01.
+Experiment 4 reverses the statistical significance decision at alpha = 0.05: t(28) = 2.20, p = .40.
+Experiment 5 reports an out-of-domain correlation coefficient: r(20) = 1.25, p = .01.
