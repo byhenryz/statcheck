@@ -1,8 +1,8 @@
 import {
-  "z2823253773-p/statcheck/interval",
+  "byhenryz/statcheck/interval",
 }
 
 import {
   "moonbitlang/core/json",
-  "z2823253773-p/statcheck/parser",
+  "byhenryz/statcheck/parser",
 } for "test"

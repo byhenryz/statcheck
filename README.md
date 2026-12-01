@@ -38,15 +38,15 @@ moon build --target native --deny-warn
 
 ## MoonBit 核心库调用
 
-将本仓库加入调用方模块的依赖。例如相邻检出时，在调用方的 `moon.mod.json` 中将 `deps` 下的 `z2823253773-p/statcheck` 配置为 `{ "path": "../statcheck" }`。
+将本仓库加入调用方模块的依赖。例如相邻检出时，在调用方的 `moon.mod.json` 中将 `deps` 下的 `byhenryz/statcheck` 配置为 `{ "path": "../statcheck" }`。
 
 在调用方的 `moon.pkg` 引入：
 
 ```moonbit
 import {
-  "z2823253773-p/statcheck/parser",
-  "z2823253773-p/statcheck/interval",
-  "z2823253773-p/statcheck/report",
+  "byhenryz/statcheck/parser",
+  "byhenryz/statcheck/interval",
+  "byhenryz/statcheck/report",
 }
 ```
 

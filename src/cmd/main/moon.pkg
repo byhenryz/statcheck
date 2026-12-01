@@ -2,9 +2,9 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/ref",
-  "z2823253773-p/statcheck/interval",
-  "z2823253773-p/statcheck/parser",
-  "z2823253773-p/statcheck/report",
+  "byhenryz/statcheck/interval",
+  "byhenryz/statcheck/parser",
+  "byhenryz/statcheck/report",
 }
 
 import {

@@ -12,7 +12,7 @@
 | `src/report` | 文本与 JSON 诊断报告格式化及退出码策略 | Native、JS、Wasm-GC |
 | `src/cmd/main` | Native CLI 入口（`check` / `table`）与极小 C I/O 桩 `file_io.c` | Native |
 
-模块名为 `z2823253773-p/statcheck`（Apache-2.0），4 个核心包仅依赖 `moonbitlang/core`。
+模块名为 `byhenryz/statcheck`（Apache-2.0），4 个核心包仅依赖 `moonbitlang/core`。
 
 ```text
 APA 文本 / CSV 统计表
