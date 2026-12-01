@@ -5,7 +5,7 @@
 - 项目名称：statcheck，论文统计报告 p 值一致性复核器
 - 参赛者：[你的昵称或GitHub ID]
 - 联系方式：[你的手机号或邮箱]
-- GitHub 仓库：[z2823253773-p/statcheck](https://github.com/z2823253773-p/statcheck)
+- GitHub 仓库：[byhenryz/statcheck](https://github.com/byhenryz/statcheck)
 
 ## 项目简介与通用性说明
 
