@@ -6,8 +6,8 @@
 - 参赛者：张恒瑞；GitHub ID：byhenryz
 - 联系方式：2823253773@qq.com
 - GitHub 仓库：https://github.com/byhenryz/statcheck
-- 项目方向：数据处理基础库 / 科研复核 CLI 工具；许可证：Apache-2.0
-- 项目性质：参考 R statcheck 行为与 SciPy 数值基线的 MoonBit 独立实现，非源码移植
+- 项目方向：数据处理基础库 / 科研复核 CLI 工具；许可证：核心库与 CLI 为 Apache-2.0，R5 改编测试为 GPL-3.0-only
+- 项目性质：MoonBit 独立实现，R5 测试改编自 R statcheck 1.6.1
 
 **项目简介与输出**
 
@@ -31,6 +31,6 @@
 
 我参考 GPL-3 许可的 [R statcheck 1.6.1](https://cran.r-project.org/package=statcheck) 对齐 APA 抽取与判定行为，并用 BSD-3-Clause 许可的 [SciPy 1.18.0](https://github.com/scipy/scipy) 做分布尾部对拍。上述分布与复核规则为公开基线，我不将其作为超过上游的新算法。
 
-我的实现重点是纯 MoonBit 尾部计算、有界手写扫描器、严格开闭区间语义、CSV 批处理与三端嵌入，不移植 R 或 SciPy 源码，并明确记录差异：如 `t(28)=2.20, p=.05` 因报告区间跨 alpha 判为 `Inconsistent` 而非 `DecisionError`，且行首 `z` 亦可抽取。
+我的实现重点是纯 MoonBit 尾部计算、有界手写扫描器、严格开闭区间语义、CSV 批处理与三端嵌入，运行实现独立编写。R5 改编测试随公开仓库提供 [GPL-3 全文与改编说明](https://github.com/byhenryz/statcheck/blob/main/THIRD_PARTY_NOTICES.md)。我也记录了判定差异：如 `t(28)=2.20, p=.05` 因报告区间跨 alpha 判为 `Inconsistent` 而非 `DecisionError`，且行首 `z` 亦可抽取。
 
-目前核心库、Native CLI、四组样例、200 组性质测试、实跑 R `statcheck` 1.6.1 的 24 条黄金对照、SciPy 300 组尾部（最大绝对误差 `4.998e-14`、p ≥ `1e-12` 最大相对误差 `5.551e-11`）、30 组一致性与 44 组 CLI 场景均通过；macOS arm64（Native 14/14，JS/Wasm-GC 各 12/12，5,000 条中位耗时 18.84 至 32.83 ms）与 GitHub Actions Linux CI 均通过。公开仓库保留 14 个有效提交与重跑命令；夹具与合成验证不作为真实用户采用证明。
+目前核心库、Native CLI、四组样例、200 组性质测试、实跑 R `statcheck` 1.6.1 的 24 条黄金对照、SciPy 300 组尾部（最大绝对误差 `4.998e-14`、p ≥ `1e-12` 最大相对误差 `5.551e-11`）、30 组一致性与 44 组 CLI 场景均通过；macOS arm64（Native 14/14，JS/Wasm-GC 各 12/12，5,000 条中位耗时 18.84 至 32.83 ms）与 GitHub Actions Linux CI 均通过。公开仓库保留分阶段提交与重跑命令；夹具与合成验证不作为真实用户采用证明。

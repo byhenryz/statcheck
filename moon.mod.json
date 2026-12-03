@@ -5,6 +5,7 @@
   "readme": "README.md",
   "repository": "https://github.com/byhenryz/statcheck",
   "license": "Apache-2.0",
+  "exclude": ["src/parser/r_statcheck_golden_test.mbt"],
   "preferred-target": "native",
   "description": "Exact rounding-interval p-value consistency checker for statistical reports."
 }

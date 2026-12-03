@@ -14,7 +14,7 @@
 
 ## 架构与交付物（v0.1）
 
-4 个零外部依赖的纯 MoonBit 核心包（支持 Native / JS / Wasm-GC）+ 1 个薄 Native CLI（Apache-2.0）：
+4 个零外部依赖的纯 MoonBit 核心包（支持 Native / JS / Wasm-GC）+ 1 个薄 Native CLI（Apache-2.0）。从 R statcheck 1.6.1 改编的 R5 黄金对照测试采用 GPL-3.0-only，详见[第三方材料说明](THIRD_PARTY_NOTICES.md)。
 
 - `src/special`：自研高精度 `ln_gamma`、Stirling 余项、`beta_inc_xy`、`gamma_q`、`erfc` 与 `t`/`F`/`chi2`/`z`/`r` 五类分布尾部计算（含极小自由度、补数贴近 `1` 及 `df = 10,000` 无相消分支）。
 - `src/interval`：精确十进制字面解析 `DecimalLiteral`、舍入区间构造、零固定扩边开闭端点比较器与 5 档诊断。

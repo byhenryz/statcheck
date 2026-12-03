@@ -589,8 +589,8 @@ def verify_30_consistency(binary: Path) -> None:
         ("t(24) = −2.10, p = .046.", 0.05, False, ("t", "24", None, "-2.10", "=", ".046", False)),
         ("t(19.6) = 2.09, p = .05.", 0.05, False, ("t", "19.6", None, "2.09", "=", ".05", False)),
         ("t(28) = 2.20, d = 0.42, p = .018(one-tailed).", 0.05, False, ("t", "28", None, "2.20", "=", ".018", True)),
-        ("t(28) = 2.20, p = .05.", 0.05, False, ("t", "28", None, "2.20", "=", ".05", False)),  # crosses alpha -> Inconsistent
-        ("r(28) = .22, p = .03.", 0.05, False, ("r", "28", None, ".22", "=", ".03", False)),    # reverse DecisionError
+        ("z = 2.86, p = .05.", 0.05, False, ("z", None, None, "2.86", "=", ".05", False)),  # crosses alpha -> Inconsistent
+        ("r(33) = .19, p = .02.", 0.05, False, ("r", "33", None, ".19", "=", ".02", False)),    # reverse DecisionError
         ("t(28) = 2.80, p = .03.", 0.01, False, ("t", "28", None, "2.80", "=", ".03", False)),  # custom alpha=0.01 -> DecisionError
         ("z = 0, p = 1,000.", 0.05, False, ("z", None, None, "0", "=", "1,000", False)),        # Incomplete
     ]
