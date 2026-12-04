@@ -1,15 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// Contains test cases adapted from R statcheck 1.6.1 (GPL-3), whose
-// upstream authors are listed in its DESCRIPTION. The upstream snapshot is
-// https://github.com/cran/statcheck/tree/c4b90b10b79e27707e9568a2a5ba5fb47d554af2
+// Adapted from R statcheck 1.6.1 test fixtures
+// (https://github.com/cran/statcheck/tree/c4b90b10b79e27707e9568a2a5ba5fb47d554af2).
 //
-// Modified by the statcheck MoonBit project on 2026-11-30: selected APA
-// fixtures, translated the assertions into MoonBit, mapped the expected
-// flags, and added project-specific boundary cases. On 2026-12-03, moved
-// this suite from parser_test.mbt and added the licensing notice.
+// Upstream copyright and license notice (verbatim from inst/COPYRIGHT.txt):
+//   statcheck: Extract statistics from articles and recompute p-values
+//   Copyright (C) <2020>  <Michèle B. Nuijten & Sacha Epskamp>
+//   (CRAN DESCRIPTION authors: Michele B. Nuijten, Sacha Epskamp, and contributors)
 //
-// See LICENSES/GPL-3.0-only.txt and THIRD_PARTY_NOTICES.md at the repo root.
+// Modified work copyright (C) 2026 Hengrui Zhang (byhenryz).
+//
+// This file is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, version 3 (GPL-3.0-only).
+//
+// This file is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this repository in LICENSES/GPL-3.0-only.txt.  If not, see
+// <https://www.gnu.org/licenses/>.
+//
+// Modification notices (GPLv3 Section 5(a)):
+// - 2026-11-30: selected APA fixtures from tests/testthat/{test-error.R,
+//   test-decisionerror.R,test-extract-t-tests.R}, translated assertions into
+//   MoonBit, mapped upstream error/decision_error flags, and added project
+//   boundary assertions.
+// - 2026-12-03: moved this suite from parser_test.mbt into an isolated
+//   GPL-3.0-only test file with SPDX header and license texts.
+// - 2026-12-04: carried verbatim upstream copyright and warranty notices from
+//   inst/COPYRIGHT.txt into this file, LICENSES/R-statcheck-COPYRIGHT.txt, and
+//   THIRD_PARTY_NOTICES.md.
+//
+// See LICENSES/R-statcheck-COPYRIGHT.txt, LICENSES/GPL-3.0-only.txt, and
+// THIRD_PARTY_NOTICES.md at the repository root.
 
 ///|
 /// Map a non-Incomplete verdict to R statcheck's (error, decision_error) pair.

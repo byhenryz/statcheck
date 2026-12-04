@@ -140,4 +140,5 @@ python3 scripts/benchmark.py
 - 技术方案与架构：[TECH_DESIGN.md](TECH_DESIGN.md)
 - 实施路线图与状态：[ROADMAP.md](ROADMAP.md)
 - 验收审查记录：[REVIEW.md](REVIEW.md)
+- 第三方材料与许可声明：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)（含 [LICENSES/R-statcheck-COPYRIGHT.txt](LICENSES/R-statcheck-COPYRIGHT.txt) 与 [LICENSES/GPL-3.0-only.txt](LICENSES/GPL-3.0-only.txt)）
 - 协作者与 Agent 规则：[AGENTS.md](AGENTS.md)
