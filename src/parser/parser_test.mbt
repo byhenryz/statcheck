@@ -1,9 +1,9 @@
 ///|
 fn check_apa(
   text : String,
-  config? : @interval.CheckConfig = @interval.CheckConfig::default(),
+  config~ : @interval.CheckConfig = @interval.CheckConfig::default(),
 ) -> Array[@interval.CheckResult] {
-  parse_apa_text(text).map(e => @interval.check_entry(e, config))
+  @parser.parse_apa_text(text).map(e => @interval.check_entry(e, config))
 }
 
 ///|
@@ -45,8 +45,7 @@ test "R3 APA extraction, rounding, unicode, skippable clauses, local one-tailed 
   assert_eq(res[7].verdict, Incomplete)
 
   // Unicode comparators, CRLF, 2 skippable effect sizes vs 3-clause limit, cross-sentence/line rejection
-  let edge_text =
-    "t(28) = 2.20, d = 0.81, SE = 0.12, p ≤ .04\r\n" +
+  let edge_text = "t(28) = 2.20, d = 0.81, SE = 0.12, p ≤ .04\r\n" +
     "t(28) = 2.20, d = 0.81, SE = 0.12, r2 = 0.15, p = .036\r\n" +
     "t(28) = 2.20. Later p = .036\r\n" +
     "t(28) = 2.20\r\np = .036\r\n" +
@@ -74,8 +73,7 @@ test "R3 APA extraction, rounding, unicode, skippable clauses, local one-tailed 
 
 ///|
 test "R3 CSV parser handles BOM, CRLF, blank rows, boolean precedence, semantic Incomplete and structural errors" {
-  let csv =
-    "\u{feff} test , df1 , df2 , stat , op , p , one_tailed \r\n" +
+  let csv = "\u{feff} test , df1 , df2 , stat , op , p , one_tailed \r\n" +
     "z, , , 1.96, =, .05, false\r\n" +
     "   \t  \r\n" +
     "z, , , 1.96, =, .025, true\r\n" +
@@ -84,7 +82,7 @@ test "R3 CSV parser handles BOM, CRLF, blank rows, boolean precedence, semantic 
     "t, 28, , 2.20, ns, , \r\n" +
     "t, 28, 10, 2.20, =, .036, \r\n" +
     "t, 28, , 2.20, =, .036, maybe\r\n"
-  let entries = parse_stat_csv(csv).unwrap()
+  let entries = @parser.parse_stat_csv(csv).unwrap()
   assert_eq(entries.length(), 7)
   // Physical line numbers preserved across blank row 3
   assert_eq(entries[0].line, 2)
@@ -92,7 +90,7 @@ test "R3 CSV parser handles BOM, CRLF, blank rows, boolean precedence, semantic 
   assert_eq(entries[6].line, 9)
 
   // Global one_tailed=true: row 1 explicit false overrides to two-tailed
-  let cfg : @interval.CheckConfig = { alpha: 0.05, one_tailed: true }
+  let cfg : @interval.CheckConfig = { alpha: 0.05, one_tailed: true, }
   let results = entries.map(e => @interval.check_entry(e, cfg))
   assert_eq(results[0].one_tailed, false)
   assert_eq(results[0].verdict, Consistent)
@@ -110,23 +108,30 @@ test "R3 CSV parser handles BOM, CRLF, blank rows, boolean precedence, semantic 
   assert_eq(results[6].verdict, Incomplete) // invalid boolean 'maybe'
 
   // Header-only CSV -> empty Ok
-  assert_eq(parse_stat_csv("test,df1,df2,stat,op,p\n").unwrap().length(), 0)
+  assert_eq(
+    @parser.parse_stat_csv("test,df1,df2,stat,op,p\n").unwrap().length(),
+    0,
+  )
 
   // Structural errors report first offending line number
   assert_eq(
-    parse_stat_csv("bad,header\n"),
-    Err(CsvStructureError(1, "invalid CSV header: expected test,df1,df2,stat,op,p[,one_tailed]")),
+    @parser.parse_stat_csv("bad,header\n"),
+    Err(
+      @parser.CsvStructureError(
+        1, "invalid CSV header: expected test,df1,df2,stat,op,p[,one_tailed]",
+      ),
+    ),
   )
-  match parse_stat_csv("test,df1,df2,stat,op,p\nz,,,1.96,=\n") {
-    Err(CsvStructureError(line, _)) => assert_eq(line, 2)
+  match @parser.parse_stat_csv("test,df1,df2,stat,op,p\nz,,,1.96,=\n") {
+    Err(@parser.CsvStructureError(line, _)) => assert_eq(line, 2)
     _ => fail("expected column count error on line 2")
   }
-  match parse_stat_csv("test,df1,df2,stat,op,p\nz,,,\"1.96\",=,.05\n") {
-    Err(CsvStructureError(line, _)) => assert_eq(line, 2)
+  match @parser.parse_stat_csv("test,df1,df2,stat,op,p\nz,,,\"1.96\",=,.05\n") {
+    Err(@parser.CsvStructureError(line, _)) => assert_eq(line, 2)
     _ => fail("expected quote error on line 2")
   }
-  match parse_stat_csv("test,df1,df2,stat,op,p\r") {
-    Err(CsvStructureError(line, _)) => assert_eq(line, 1)
+  match @parser.parse_stat_csv("test,df1,df2,stat,op,p\r") {
+    Err(@parser.CsvStructureError(line, _)) => assert_eq(line, 1)
     _ => fail("expected bare CR error on line 1")
   }
 }
@@ -225,18 +230,18 @@ test "R3 adversarial APA and CSV boundaries preserve scoping, full numbers, reco
   // Gate 1 CSV first-error-line regressions (asserting both line number and reason):
   // (a) line 2 missing column + line 3 quote -> must report line 2 column count error
   match
-    parse_stat_csv(
+    @parser.parse_stat_csv(
       "test,df1,df2,stat,op,p\nz,,,1.96,=\nz,,,\"1.96\",=,.05\n",
     ) {
-    Err(CsvStructureError(line, msg)) => {
+    Err(@parser.CsvStructureError(line, msg)) => {
       assert_eq(line, 2)
       assert_true(msg.contains("expected 6 columns"))
     }
     _ => fail("expected column count error on line 2 first")
   }
   // (b) line 1 bad header + line 2 quote -> must report line 1 header error
-  match parse_stat_csv("bad,header\nz,,,\"1.96\",=,.05\n") {
-    Err(CsvStructureError(line, msg)) => {
+  match @parser.parse_stat_csv("bad,header\nz,,,\"1.96\",=,.05\n") {
+    Err(@parser.CsvStructureError(line, msg)) => {
       assert_eq(line, 1)
       assert_true(msg.contains("invalid CSV header"))
     }
@@ -244,14 +249,13 @@ test "R3 adversarial APA and CSV boundaries preserve scoping, full numbers, reco
   }
 
   // CSV: ns with non-empty p -> Incomplete; chi2 with df2 -> Incomplete
-  let csv =
-    "test,df1,df2,stat,op,p\n" +
+  let csv = "test,df1,df2,stat,op,p\n" +
     "t,28,,2.20,ns,.05\n" +
     "chi2,3,80,7.82,=,.05\n" +
     "r,20.5,,0.45,=,.04\n"
-  let rows = parse_stat_csv(csv).unwrap().map(e => {
-    @interval.check_entry(e, @interval.CheckConfig::default())
-  })
+  let rows = @parser.parse_stat_csv(csv)
+    .unwrap()
+    .map(e => @interval.check_entry(e, @interval.CheckConfig::default()))
   assert_eq(rows.length(), 3)
   assert_eq(rows[0].verdict, Incomplete)
   assert_eq(rows[1].verdict, Incomplete)

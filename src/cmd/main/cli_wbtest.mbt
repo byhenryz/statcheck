@@ -1,7 +1,10 @@
 ///|
 test "CLI arg parsing accepts check/table options and rejects bad, duplicate, missing, or out-of-range alpha" {
   // Valid check and table invocations (options before or after path, --alpha= form)
-  match parse_cli_args(["check", "paper.txt", "--alpha", "0.01", "--one-tailed", "--json", "--strict"]) {
+  match
+    parse_cli_args([
+      "check", "paper.txt", "--alpha", "0.01", "--one-tailed", "--json", "--strict",
+    ]) {
     Ok(Run(o)) => {
       assert_eq(o.mode, Check)
       assert_eq(o.input_path, "paper.txt")
@@ -24,6 +27,8 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
     _ => fail("expected valid table command")
   }
   assert_eq(parse_cli_args(["--help"]), Ok(Help))
+  assert_eq(parse_cli_args(["--version"]), Ok(Version))
+  assert_eq(parse_cli_args(["-V"]), Ok(Version))
 
   // Invalid / missing / duplicate options -> Err (exit 2)
   assert_true(parse_cli_args([]) is Err(_))
@@ -32,12 +37,15 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
   assert_true(parse_cli_args(["check", "a.txt", "b.txt"]) is Err(_))
   assert_true(parse_cli_args(["check", "a.txt", "--bogus"]) is Err(_))
   assert_true(parse_cli_args(["check", "a.txt", "--json", "--json"]) is Err(_))
-  assert_true(parse_cli_args(["check", "a.txt", "--strict", "--strict"]) is Err(_))
+  assert_true(
+    parse_cli_args(["check", "a.txt", "--strict", "--strict"]) is Err(_),
+  )
   assert_true(
     parse_cli_args(["check", "a.txt", "--one-tailed", "--one-tailed"]) is Err(_),
   )
   assert_true(
-    parse_cli_args(["check", "a.txt", "--alpha", "0.05", "--alpha", "0.01"]) is Err(_),
+    parse_cli_args(["check", "a.txt", "--alpha", "0.05", "--alpha", "0.01"])
+    is Err(_),
   )
   assert_true(parse_cli_args(["check", "a.txt", "--alpha"]) is Err(_))
   assert_true(parse_cli_args(["check", "a.txt", "--alpha="]) is Err(_))
@@ -51,7 +59,7 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
   assert_true(parse_cli_args(["check", "a.txt", "--alpha", "NaN"]) is Err(_))
   assert_true(
     parse_cli_args(["check", "a.txt", "--alpha", "0.99999999999999999999"])
-      is Err(_),
+    is Err(_),
   )
 }
 
@@ -69,17 +77,25 @@ test "CLI run_on_text covers check/table exit codes 0/1/2, strict mode, empty ma
   let r0 = run_on_text(ok_opts, "t(28) = 2.15, p = .04.")
   assert_eq(r0.exit_code, 0)
   assert_eq(r0.stderr_text, "")
-  assert_true((@json.parse(r0.stdout_text) catch { _ => fail("bad json") }) is Object(_))
+  assert_true(
+    (@json.parse(r0.stdout_text) catch { _ => fail("bad json") }) is Object(_),
+  )
 
   // Check: zero matches -> total 0, exit 0 even with --strict
-  let empty_r = run_on_text({ ..ok_opts, strict: true }, "No statistical tests here.\n")
+  let empty_r = run_on_text(
+    { ..ok_opts, strict: true, },
+    "No statistical tests here.\n",
+  )
   assert_eq(empty_r.exit_code, 0)
   assert_true(empty_r.stdout_text.contains("\"total\": 0"))
 
   // Check: Incomplete only -> exit 0 default, exit 1 --strict
   let inc_default = run_on_text(ok_opts, "r(20) = 1.25, p = .01.")
   assert_eq(inc_default.exit_code, 0)
-  let inc_strict = run_on_text({ ..ok_opts, strict: true }, "r(20) = 1.25, p = .01.")
+  let inc_strict = run_on_text(
+    { ..ok_opts, strict: true, },
+    "r(20) = 1.25, p = .01.",
+  )
   assert_eq(inc_strict.exit_code, 1)
 
   // Table: header-only CSV -> total 0, exit 0
@@ -103,8 +119,7 @@ test "CLI run_on_text covers check/table exit codes 0/1/2, strict mode, empty ma
 
   // Table: decision error -> exit 1
   let dec_csv = run_on_text(
-    tbl_opts,
-    "test,df1,df2,stat,op,p\nt,28,,2.20,=,.40\n",
+    tbl_opts, "test,df1,df2,stat,op,p\nt,28,,2.20,=,.40\n",
   )
   assert_eq(dec_csv.exit_code, 1)
   assert_true(dec_csv.stdout_text.contains("DecisionError"))

@@ -1,20 +1,22 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum DecimalError {
   InvalidSyntax(String)
   Overflow(String)
   Underflow(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Exact decimal literal preserving sign, normalized integer digits, and
 /// original fractional digits (including trailing zeros for rounding width).
+#derive(Eq, Debug)
 pub struct DecimalLiteral {
   negative : Bool
   int_digits : String
   frac_digits : String
-  decimals : Int
+  decimals : Int32
   value : Double
-} derive(Eq, Debug)
+}
 
 ///|
 fn is_finite(x : Double) -> Bool {
@@ -41,7 +43,7 @@ fn strip_leading_zeros(s : String) -> String {
   if idx == chars.length() {
     "0"
   } else {
-    let out = StringBuilder::new()
+    let out = StringBuilder()
     for i in idx..<chars.length() {
       out.write_char(chars[i])
     }
@@ -69,8 +71,8 @@ pub fn parse_decimal(raw : String) -> Result[DecimalLiteral, DecimalError] {
   if idx >= chars.length() {
     return Err(InvalidSyntax("missing digits in '\{raw}'"))
   }
-  let int_buf = StringBuilder::new()
-  let frac_buf = StringBuilder::new()
+  let int_buf = StringBuilder()
+  let frac_buf = StringBuilder()
   let mut seen_dot = false
   let mut int_count = 0
   let mut frac_count = 0
@@ -127,7 +129,7 @@ fn format_decimal_parts(
   int_digits : String,
   frac_digits : String,
 ) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   if negative {
     out.write_char('-')
   }
@@ -161,7 +163,7 @@ pub fn DecimalLiteral::is_integer(self : DecimalLiteral) -> Bool {
 
 ///|
 /// Exact comparison of |self| against 1: returns -1 (< 1), 0 (== 1), or 1 (> 1).
-pub fn DecimalLiteral::cmp_abs_one(self : DecimalLiteral) -> Int {
+pub fn DecimalLiteral::cmp_abs_one(self : DecimalLiteral) -> Int32 {
   if self.int_digits.length() > 1 {
     return 1
   }
@@ -199,7 +201,7 @@ pub fn DecimalLiteral::in_signed_unit_interval(self : DecimalLiteral) -> Bool {
 
 ///|
 /// Add an unsigned digit string and a small digit (0..9), returning normalized unsigned digits.
-fn add_small_digit(digits : Array[Int], add : Int) -> Array[Int] {
+fn add_small_digit(digits : Array[Int32], add : Int32) -> Array[Int32] {
   let out = digits.copy()
   let mut carry = add
   let mut i = out.length() - 1
@@ -222,7 +224,7 @@ fn add_small_digit(digits : Array[Int], add : Int) -> Array[Int] {
 
 ///|
 /// Subtract a small digit `sub` (0..9) from an unsigned digit array >= `sub`.
-fn sub_small_digit(digits : Array[Int], sub : Int) -> Array[Int] {
+fn sub_small_digit(digits : Array[Int32], sub : Int32) -> Array[Int32] {
   let out = digits.copy()
   let mut borrow = sub
   let mut i = out.length() - 1
@@ -241,7 +243,7 @@ fn sub_small_digit(digits : Array[Int], sub : Int) -> Array[Int] {
 
 ///|
 /// Compare unsigned digit array representing |x| * 10^(scale) against integer `small` (0..9).
-fn is_less_than_small(digits : Array[Int], small : Int) -> Bool {
+fn is_less_than_small(digits : Array[Int32], small : Int32) -> Bool {
   let mut i = 0
   while i < digits.length() - 1 {
     if digits[i] != 0 {
@@ -255,8 +257,8 @@ fn is_less_than_small(digits : Array[Int], small : Int) -> Bool {
 ///|
 fn digits_to_decimal_literal(
   negative : Bool,
-  digits : Array[Int],
-  scale : Int,
+  digits : Array[Int32],
+  scale : Int32,
 ) -> Result[DecimalLiteral, DecimalError] {
   let padded = if digits.length() <= scale {
     let arr = Array::make(scale + 1 - digits.length(), 0)
@@ -268,13 +270,13 @@ fn digits_to_decimal_literal(
     digits
   }
   let split = padded.length() - scale
-  let int_buf = StringBuilder::new()
+  let int_buf = StringBuilder()
   for i in 0..<split {
-    int_buf.write_char(Int::unsafe_to_char('0'.to_int() + padded[i]))
+    int_buf.write_char(Int32::unsafe_to_char('0'.to_int() + padded[i]))
   }
-  let frac_buf = StringBuilder::new()
+  let frac_buf = StringBuilder()
   for i in split..<padded.length() {
-    frac_buf.write_char(Int::unsafe_to_char('0'.to_int() + padded[i]))
+    frac_buf.write_char(Int32::unsafe_to_char('0'.to_int() + padded[i]))
   }
   let int_digits = strip_leading_zeros(int_buf.to_string())
   let frac_digits = frac_buf.to_string()
@@ -290,13 +292,7 @@ fn digits_to_decimal_literal(
   if !zero && value == 0.0 {
     return Err(Underflow("non-zero shifted endpoint underflows to 0.0"))
   }
-  Ok({
-    negative: norm_neg,
-    int_digits,
-    frac_digits,
-    decimals: scale,
-    value,
-  })
+  Ok({ negative: norm_neg, int_digits, frac_digits, decimals: scale, value, })
 }
 
 ///|
@@ -305,7 +301,7 @@ pub fn DecimalLiteral::rounding_bounds(
   self : DecimalLiteral,
 ) -> Result[(DecimalLiteral, DecimalLiteral), DecimalError] {
   let scale = self.decimals + 1
-  let mag : Array[Int] = []
+  let mag : Array[Int32] = []
   for ch in self.int_digits {
     mag.push(ch.to_int() - '0'.to_int())
   }
@@ -342,7 +338,7 @@ pub fn DecimalLiteral::rounding_bounds(
 
 ///|
 /// Exact comparison of two non-negative DecimalLiterals.
-pub fn cmp_abs(a : DecimalLiteral, b : DecimalLiteral) -> Int {
+pub fn cmp_abs(a : DecimalLiteral, b : DecimalLiteral) -> Int32 {
   if a.int_digits.length() != b.int_digits.length() {
     return a.int_digits.length().compare(b.int_digits.length())
   }
@@ -369,7 +365,7 @@ pub fn cmp_abs(a : DecimalLiteral, b : DecimalLiteral) -> Int {
 
 ///|
 /// Exact signed comparison of two DecimalLiterals.
-pub fn cmp_decimal(a : DecimalLiteral, b : DecimalLiteral) -> Int {
+pub fn cmp_decimal(a : DecimalLiteral, b : DecimalLiteral) -> Int32 {
   if a.is_zero() && b.is_zero() {
     return 0
   }
@@ -377,20 +373,36 @@ pub fn cmp_decimal(a : DecimalLiteral, b : DecimalLiteral) -> Int {
     return if a.negative { -1 } else { 1 }
   }
   let mag = cmp_abs(a, b)
-  if a.negative { -mag } else { mag }
+  if a.negative {
+    -mag
+  } else {
+    mag
+  }
 }
 
 ///|
 pub fn zero_decimal() -> DecimalLiteral {
-  { negative: false, int_digits: "0", frac_digits: "", decimals: 0, value: 0.0 }
+  {
+    negative: false,
+    int_digits: "0",
+    frac_digits: "",
+    decimals: 0,
+    value: 0.0,
+  }
 }
 
 ///|
 pub fn one_decimal() -> DecimalLiteral {
-  { negative: false, int_digits: "1", frac_digits: "", decimals: 0, value: 1.0 }
+  {
+    negative: false,
+    int_digits: "1",
+    frac_digits: "",
+    decimals: 0,
+    value: 1.0,
+  }
 }
 
 ///|
 pub fn DecimalLiteral::abs_literal(self : DecimalLiteral) -> DecimalLiteral {
-  { ..self, negative: false, value: self.value.abs() }
+  { ..self, negative: false, value: self.value.abs(), }
 }

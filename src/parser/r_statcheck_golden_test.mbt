@@ -33,6 +33,7 @@
 // - 2026-12-04: carried verbatim upstream copyright and warranty notices from
 //   inst/COPYRIGHT.txt into this file, LICENSES/R-statcheck-COPYRIGHT.txt, and
 //   THIRD_PARTY_NOTICES.md.
+// - 2026-12-27: formatted with MoonBit 1.0.0-rc3 `moon fmt`.
 //
 // See LICENSES/R-statcheck-COPYRIGHT.txt, LICENSES/GPL-3.0-only.txt, and
 // THIRD_PARTY_NOTICES.md at the repository root.
@@ -63,35 +64,170 @@ test "R5 15 golden cases match R statcheck 1.6.1 extraction and error/decision_e
     (String, String, @interval.TestKind, Double?, Double?, Double, Bool, Bool),
   ] = [
     // 1. test-extract-t-tests.R & test-error.R: t(28) = 2.20, p = .03 -> same-side error
-    ("test-error.R:t", "t(28) = 2.20, p = .03", T, Some(28.0), None, 2.20, true, false),
+    (
+      "test-error.R:t",
+      "t(28) = 2.20, p = .03",
+      T,
+      Some(28.0),
+      None,
+      2.20,
+      true,
+      false,
+    ),
     // 2. test-decisionerror.R: t(28) = 2.20, p = .06 -> decision error
-    ("test-decisionerror.R:t1", "t(28) = 2.20, p = .06", T, Some(28.0), None, 2.20, true, true),
+    (
+      "test-decisionerror.R:t1",
+      "t(28) = 2.20, p = .06",
+      T,
+      Some(28.0),
+      None,
+      2.20,
+      true,
+      true,
+    ),
     // 3. test-decisionerror.R: t(28) = 1.20, p = .03 -> reverse decision error
-    ("test-decisionerror.R:t2", "t(28) = 1.20, p = .03", T, Some(28.0), None, 1.20, true, true),
+    (
+      "test-decisionerror.R:t2",
+      "t(28) = 1.20, p = .03",
+      T,
+      Some(28.0),
+      None,
+      1.20,
+      true,
+      true,
+    ),
     // 4. test-error.R: negative t error
-    ("test-error.R:t_neg", "t(28) = -2.20, p = .03", T, Some(28.0), None, -2.20, true, false),
+    (
+      "test-error.R:t_neg",
+      "t(28) = -2.20, p = .03",
+      T,
+      Some(28.0),
+      None,
+      -2.20,
+      true,
+      false,
+    ),
     // 5. test-error.R: standalone ns -> decision error
-    ("test-error.R:t_ns", "t(28) = 2.20, ns", T, Some(28.0), None, 2.20, true, true),
+    (
+      "test-error.R:t_ns",
+      "t(28) = 2.20, ns",
+      T,
+      Some(28.0),
+      None,
+      2.20,
+      true,
+      true,
+    ),
     // 6. test-error.R: t(28) = 2.0, p < .05 -> consistent by rounding (t=2.048 gives p=.05)
-    ("test-error.R:t_lt05", "t(28) = 2.0, p < .05", T, Some(28.0), None, 2.0, false, false),
+    (
+      "test-error.R:t_lt05",
+      "t(28) = 2.0, p < .05",
+      T,
+      Some(28.0),
+      None,
+      2.0,
+      false,
+      false,
+    ),
     // 7. test-decisionerror.R: F(2, 28) = 22.20, p = .06 -> decision error
-    ("test-decisionerror.R:F3", "F(2, 28) = 22.20, p = .06", F, Some(2.0), Some(28.0), 22.20, true, true),
+    (
+      "test-decisionerror.R:F3",
+      "F(2, 28) = 22.20, p = .06",
+      F,
+      Some(2.0),
+      Some(28.0),
+      22.20,
+      true,
+      true,
+    ),
     // 8. test-decisionerror.R: F(2, 28) = 2.20, p = .03 -> decision error
-    ("test-decisionerror.R:F4", "F(2, 28) = 2.20, p = .03", F, Some(2.0), Some(28.0), 2.20, true, true),
+    (
+      "test-decisionerror.R:F4",
+      "F(2, 28) = 2.20, p = .03",
+      F,
+      Some(2.0),
+      Some(28.0),
+      2.20,
+      true,
+      true,
+    ),
     // 9. test-error.R: F(2, 28) = 2.20, p = .15 -> same-side non-sig error (p~0.1296)
-    ("test-error.R:F", "F(2, 28) = 2.20, p = .15", F, Some(2.0), Some(28.0), 2.20, true, false),
+    (
+      "test-error.R:F",
+      "F(2, 28) = 2.20, p = .15",
+      F,
+      Some(2.0),
+      Some(28.0),
+      2.20,
+      true,
+      false,
+    ),
     // 10. test-decisionerror.R: r(28) = .22, p = .03 -> decision error
-    ("test-decisionerror.R:r5", "r(28) = .22, p = .03", R, Some(28.0), None, 0.22, true, true),
+    (
+      "test-decisionerror.R:r5",
+      "r(28) = .22, p = .03",
+      R,
+      Some(28.0),
+      None,
+      0.22,
+      true,
+      true,
+    ),
     // 11. test-decisionerror.R: r(28) = .52, p = .06 -> decision error
-    ("test-decisionerror.R:r6", "r(28) = .52, p = .06", R, Some(28.0), None, 0.52, true, true),
+    (
+      "test-decisionerror.R:r6",
+      "r(28) = .52, p = .06",
+      R,
+      Some(28.0),
+      None,
+      0.52,
+      true,
+      true,
+    ),
     // 12. test-decisionerror.R: chi2(28) = 2.20, p = .03 -> decision error
-    ("test-decisionerror.R:chi7", "chi2(28) = 2.20, p = .03", Chi2, Some(28.0), None, 2.20, true, true),
+    (
+      "test-decisionerror.R:chi7",
+      "chi2(28) = 2.20, p = .03",
+      Chi2,
+      Some(28.0),
+      None,
+      2.20,
+      true,
+      true,
+    ),
     // 13. test-decisionerror.R: chi2(28) = 52.20, p = .06 -> decision error
-    ("test-decisionerror.R:chi8", "chi2(28) = 52.20, p = .06", Chi2, Some(28.0), None, 52.20, true, true),
+    (
+      "test-decisionerror.R:chi8",
+      "chi2(28) = 52.20, p = .06",
+      Chi2,
+      Some(28.0),
+      None,
+      52.20,
+      true,
+      true,
+    ),
     // 14. test-error.R: Z = -2.42, p = 0.016 -> consistent (no error)
-    ("test-error.R:z_neg", " Z = -2.42, p = 0.016", Z, None, None, -2.42, false, false),
+    (
+      "test-error.R:z_neg",
+      " Z = -2.42, p = 0.016",
+      Z,
+      None,
+      None,
+      -2.42,
+      false,
+      false,
+    ),
     // 15. test-decisionerror.R: z = 1.20, p = .03 -> decision error
-    ("test-decisionerror.R:z9", " z = 1.20, p = .03", Z, None, None, 1.20, true, true),
+    (
+      "test-decisionerror.R:z9",
+      " z = 1.20, p = .03",
+      Z,
+      None,
+      None,
+      1.20,
+      true,
+      true,
+    ),
   ]
 
   for item in single_cases {

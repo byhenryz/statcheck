@@ -1,17 +1,17 @@
 ///|
 #borrow(path, ok_out)
-extern "c" fn read_file_ffi(path : Bytes, ok_out : @ref.Ref[Int]) -> Bytes = "statcheck_read_file"
+extern "c" fn read_file_ffi(path : Bytes, ok_out : @ref.Ref[Int32]) -> Bytes = "statcheck_read_file"
 
 ///|
 #borrow(data)
-extern "c" fn write_stdout_ffi(data : Bytes) -> Int = "statcheck_write_stdout"
+extern "c" fn write_stdout_ffi(data : Bytes) -> Int32 = "statcheck_write_stdout"
 
 ///|
 #borrow(data)
-extern "c" fn write_stderr_ffi(data : Bytes) -> Int = "statcheck_write_stderr"
+extern "c" fn write_stderr_ffi(data : Bytes) -> Int32 = "statcheck_write_stderr"
 
 ///|
-extern "c" fn exit_ffi(code : Int) -> Unit = "statcheck_exit"
+extern "c" fn exit_ffi(code : Int32) -> Unit = "statcheck_exit"
 
 ///|
 fn read_utf8_file(path : String) -> Result[String, String] {

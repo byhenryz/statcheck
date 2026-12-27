@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum SpecialError {
   InvalidParameter(String)
   DidNotConverge(String)
   PrecisionExhausted(String)
-} derive(Eq, Debug)
+}
 
 ///|
 const HALF_LN_2PI : Double = 0.91893853320467274178
@@ -15,7 +16,7 @@ const SQRT2 : Double = 1.4142135623730950488
 const EULER_GAMMA : Double = 0.57721566490153286060651209008240243
 
 ///|
-const MAX_ITER : Int = 2000
+const MAX_ITER : Int32 = 2000
 
 ///|
 const CF_EPS : Double = 1.0e-15
@@ -84,30 +85,30 @@ fn ln_gamma_1p_small(a : Double) -> Double {
   // Coefficients c_k = (-1)^k * (zeta(k) - 1) / k for k = 2..26 (verified with 40-digit mpmath)
   let coeffs : FixedArray[Double] = [
     0.3224670334241132182362, // k=2
-    -0.06735230105319809513325, // k=3
-    0.020580808427784547879, // k=4
-    -0.007385551028673985266273, // k=5
-    0.002890510330741523285753, // k=6
-    -0.001192753911703260977114, // k=7
-    0.0005096695247430424223357, // k=8
-    -0.0002231547584535793797614, // k=9
-    0.0000994575127818085337146, // k=10
-    -0.00004492623673813314170021, // k=11
-    0.00002050721277567069155317, // k=12
-    -0.000009439488275268395903987, // k=13
-    0.000004374866789907487804182, // k=14
-    -0.000002039215753801366236782, // k=15
-    9.551412130407419832857e-7, // k=16
-    -4.492469198764566043294e-7, // k=17
-    2.120718480555466586923e-7, // k=18
-    -1.004322482396809960872e-7, // k=19
-    4.76981016936398056576e-8, // k=20
-    -2.271109460894316491032e-8, // k=21
-    1.083865921489695409107e-8, // k=22
-    -5.183475041970046655121e-9, // k=23
-    2.483674543802478317185e-9, // k=24
-    -1.192140140586091207443e-9, // k=25
-    5.73136724167886201333e-10, // k=26
+     -0.06735230105319809513325, // k=3
+     0.020580808427784547879, // k=4
+     -0.007385551028673985266273, // k=5
+     0.002890510330741523285753, // k=6
+     -0.001192753911703260977114, // k=7
+     0.0005096695247430424223357, // k=8
+     -0.0002231547584535793797614, // k=9
+     0.0000994575127818085337146, // k=10
+     -0.00004492623673813314170021, // k=11
+     0.00002050721277567069155317, // k=12
+     -0.000009439488275268395903987, // k=13
+     0.000004374866789907487804182, // k=14
+     -0.000002039215753801366236782, // k=15
+     9.551412130407419832857e-7, // k=16
+     -4.492469198764566043294e-7, // k=17
+     2.120718480555466586923e-7, // k=18
+     -1.004322482396809960872e-7, // k=19
+     4.76981016936398056576e-8, // k=20
+     -2.271109460894316491032e-8, // k=21
+     1.083865921489695409107e-8, // k=22
+     -5.183475041970046655121e-9, // k=23
+     2.483674543802478317185e-9, // k=24
+     -1.192140140586091207443e-9, // k=25
+     5.73136724167886201333e-10, // k=26
   ]
   let mut acc = coeffs[coeffs.length() - 1]
   let mut i = coeffs.length() - 2
@@ -206,7 +207,7 @@ fn beta_cf(
   a : Double,
   b : Double,
   x : Double,
-  max_iter : Int,
+  max_iter : Int32,
 ) -> Result[Double, SpecialError] {
   let qab = a + b
   let qap = a + 1.0
@@ -310,7 +311,7 @@ fn beta_inc_small_b_upper(
   a : Double,
   b : Double,
   y : Double,
-  max_iter : Int,
+  max_iter : Int32,
 ) -> Result[Double, SpecialError] {
   let u = b * @math.ln(y) + ln_gamma_diff(a, b) - ln_gamma_1p_small(b)
   if !is_finite(u) {
@@ -355,7 +356,7 @@ pub fn beta_inc_xy_limited(
   b : Double,
   x : Double,
   y : Double,
-  max_iter : Int,
+  max_iter : Int32,
 ) -> Result[Double, SpecialError] {
   if !is_finite(a) ||
     !is_finite(b) ||
@@ -457,7 +458,7 @@ fn log_gamma_prefactor(a : Double, x : Double) -> Result[Double, SpecialError] {
 fn gamma_q_small_a(
   a : Double,
   x : Double,
-  max_iter : Int,
+  max_iter : Int32,
 ) -> Result[Double, SpecialError] {
   let u = a * @math.ln(x) - ln_gamma_1p_small(a)
   if !is_finite(u) {
@@ -492,7 +493,7 @@ fn gamma_q_small_a(
 pub fn gamma_q_limited(
   a : Double,
   x : Double,
-  max_iter : Int,
+  max_iter : Int32,
 ) -> Result[Double, SpecialError] {
   if !is_finite(a) || !is_finite(x) || a <= 0.0 || x < 0.0 {
     return Err(InvalidParameter("gamma_q requires finite a > 0 and x >= 0"))
@@ -682,7 +683,7 @@ pub fn f_pvalue(
   if f == 0.0 {
     return Ok(1.0)
   }
-  let direct = (df1 / df2) * f
+  let direct = df1 / df2 * f
   let ratio = if is_finite(direct) && direct > 0.0 {
     direct
   } else {

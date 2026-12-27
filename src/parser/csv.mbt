@@ -1,7 +1,8 @@
 ///|
+#derive(Eq, Debug)
 pub(all) suberror CsvStructureError {
-  CsvStructureError(Int, String)
-} derive(Eq, Debug)
+  CsvStructureError(Int32, String)
+}
 
 ///|
 fn parse_test_name(s : String) -> @interval.TestKind? {
@@ -44,7 +45,7 @@ fn parse_op_str(s : String) -> @interval.CompareOp? {
 ///|
 fn split_csv_fields(line : String) -> Array[String] {
   let fields : Array[String] = []
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for ch in line {
     if ch == ',' {
       fields.push(trim_ascii_ws(buf.to_string()))
@@ -68,10 +69,11 @@ fn is_blank_ascii(s : String) -> Bool {
 }
 
 ///|
+#warnings("-result_error_return")
 fn validate_csv_line_chars(
   raw : StringView,
   followed_by_lf : Bool,
-  line_no : Int,
+  line_no : Int32,
 ) -> Result[String, CsvStructureError] {
   let stripped = if followed_by_lf {
     raw.strip_suffix("\r").unwrap_or(raw)
@@ -95,6 +97,7 @@ fn validate_csv_line_chars(
 ///|
 /// Parse a structured CSV statistical table per PRD §3 in strict single-pass line order,
 /// so the earliest physical structural error line is always reported first.
+#warnings("-result_error_return")
 pub fn parse_stat_csv(
   text : String,
 ) -> Result[Array[@interval.StatEntry], CsvStructureError] {
@@ -131,8 +134,7 @@ pub fn parse_stat_csv(
   } else {
     return Err(
       CsvStructureError(
-        1,
-        "invalid CSV header: expected test,df1,df2,stat,op,p[,one_tailed]",
+        1, "invalid CSV header: expected test,df1,df2,stat,op,p[,one_tailed]",
       ),
     )
   }

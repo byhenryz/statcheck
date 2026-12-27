@@ -3,15 +3,21 @@ const USAGE : String =
   #|Usage:
   #|  statcheck check <input.txt> [--alpha 0.05] [--one-tailed] [--json] [--strict]
   #|  statcheck table <input.csv> [--alpha 0.05] [--one-tailed] [--json] [--strict]
+  #|  statcheck --version
   #|
 
 ///|
+const VERSION_TEXT : String = "statcheck 0.1.0\n"
+
+///|
+#derive(Eq, Debug)
 enum Mode {
   Check
   Table
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 struct CliOptions {
   mode : Mode
   input_path : String
@@ -19,20 +25,23 @@ struct CliOptions {
   one_tailed : Bool
   json : Bool
   strict : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 enum ParsedCommand {
   Help
+  Version
   Run(CliOptions)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 struct CliOutcome {
-  exit_code : Int
+  exit_code : Int32
   stdout_text : String
   stderr_text : String
-} derive(Eq, Debug)
+}
 
 ///|
 fn parse_alpha_arg(raw : String) -> Result[Double, String] {
@@ -43,7 +52,9 @@ fn parse_alpha_arg(raw : String) -> Result[Double, String] {
   }
   // Both the original decimal literal and its Double conversion must lie strictly in (0, 1).
   if !dec.in_open_unit_interval() || dec.value <= 0.0 || dec.value >= 1.0 {
-    return Err("invalid --alpha value '\{raw}': must be strictly between 0 and 1")
+    return Err(
+      "invalid --alpha value '\{raw}': must be strictly between 0 and 1",
+    )
   }
   Ok(dec.value)
 }
@@ -56,10 +67,14 @@ fn parse_cli_args(args : Array[String]) -> Result[ParsedCommand, String] {
   if args.length() == 1 && (args[0] == "--help" || args[0] == "-h") {
     return Ok(Help)
   }
+  if args.length() == 1 && (args[0] == "--version" || args[0] == "-V") {
+    return Ok(Version)
+  }
   let mode = match args[0] {
     "check" => Check
     "table" => Table
-    other => return Err("unknown command '\{other}' (expected 'check' or 'table')")
+    other =>
+      return Err("unknown command '\{other}' (expected 'check' or 'table')")
   }
   let mut input_path : String? = None
   let mut alpha = 0.05
@@ -134,16 +149,7 @@ fn parse_cli_args(args : Array[String]) -> Result[ParsedCommand, String] {
   match input_path {
     None => Err("missing input file path")
     Some(path) =>
-      Ok(
-        Run({
-          mode,
-          input_path: path,
-          alpha,
-          one_tailed,
-          json,
-          strict,
-        }),
-      )
+      Ok(Run({ mode, input_path: path, alpha, one_tailed, json, strict, }))
   }
 }
 
@@ -174,5 +180,5 @@ fn run_on_text(opts : CliOptions, text : String) -> CliOutcome {
   } else {
     @report.format_text(results, config, mode_name)
   }
-  { exit_code: code, stdout_text: out, stderr_text: "" }
+  { exit_code: code, stdout_text: out, stderr_text: "", }
 }

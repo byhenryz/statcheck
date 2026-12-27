@@ -1,13 +1,15 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum TestKind {
   T
   F
   Chi2
   Z
   R
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CompareOp {
   Eq
   Lt
@@ -15,41 +17,45 @@ pub(all) enum CompareOp {
   Gt
   Ge
   Ns
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TailSpec {
   Default
   Explicit(Bool)
   LocalOneTailed
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Verdict {
   Consistent
   ConsistentByRounding
   Inconsistent
   DecisionError
   Incomplete
-} derive(Eq, Debug)
+}
 
 ///|
 /// Real interval with explicit open/closed endpoints (no fixed epsilon padding).
+#derive(Eq, Debug)
 pub(all) struct Interval {
   lo : Double
   lo_closed : Bool
   hi : Double
   hi_closed : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn Interval::closed(lo : Double, hi : Double) -> Interval {
-  { lo, lo_closed: true, hi, hi_closed: true }
+  { lo, lo_closed: true, hi, hi_closed: true, }
 }
 
 ///|
 pub fn Interval::is_empty(self : Interval) -> Bool {
-  self.lo > self.hi || (self.lo == self.hi && !(self.lo_closed && self.hi_closed))
+  self.lo > self.hi ||
+  (self.lo == self.hi && !(self.lo_closed && self.hi_closed))
 }
 
 ///|
@@ -122,8 +128,9 @@ pub fn classify_intervals(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct StatEntry {
-  line : Int
+  line : Int32
   snippet : String
   test_kind : TestKind?
   df1_raw : String?
@@ -133,22 +140,27 @@ pub(all) struct StatEntry {
   p_raw : String?
   tail : TailSpec
   parse_error : String?
-} derive(Eq, Debug)
-
-///|
-pub(all) struct CheckConfig {
-  alpha : Double
-  one_tailed : Bool
-} derive(Eq, Debug)
-
-///|
-pub impl Default for CheckConfig with fn default() {
-  { alpha: 0.05, one_tailed: false }
 }
 
 ///|
+#derive(Eq, Debug)
+pub(all) struct CheckConfig {
+  alpha : Double
+  one_tailed : Bool
+}
+
+///|
+pub extend CheckConfig with Default::{default}
+
+///|
+pub impl Default for CheckConfig with fn default() {
+  { alpha: 0.05, one_tailed: false, }
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct CheckResult {
-  line : Int
+  line : Int32
   snippet : String
   test_kind : TestKind?
   df1 : Double?
@@ -162,7 +174,7 @@ pub(all) struct CheckResult {
   p_hi : Double?
   verdict : Verdict
   reason : String?
-} derive(Eq, Debug)
+}
 
 ///|
 fn incomplete(
@@ -243,7 +255,8 @@ fn build_reported_set(
       }
       let dec = match parse_decimal(raw) {
         Ok(d) => d
-        Err(e) => return Err("invalid reported p-value: " + decimal_error_msg(e))
+        Err(e) =>
+          return Err("invalid reported p-value: " + decimal_error_msg(e))
       }
       if !dec.in_unit_interval() {
         return Err("reported p-value must lie in [0, 1]")
@@ -255,7 +268,8 @@ fn build_reported_set(
             Ok(pair) => pair
             Err(e) =>
               return Err(
-                "reported p rounding bounds unavailable: " + decimal_error_msg(e),
+                "reported p rounding bounds unavailable: " +
+                decimal_error_msg(e),
               )
           }
           let zero = zero_decimal()
@@ -270,9 +284,11 @@ fn build_reported_set(
           }
           Ok((Some(q), Interval::closed(lo_clamped.value, hi_clamped.value)))
         }
-        Lt => Ok((Some(q), { lo: 0.0, lo_closed: true, hi: q, hi_closed: false }))
+        Lt =>
+          Ok((Some(q), { lo: 0.0, lo_closed: true, hi: q, hi_closed: false, }))
         Le => Ok((Some(q), Interval::closed(0.0, q)))
-        Gt => Ok((Some(q), { lo: q, lo_closed: false, hi: 1.0, hi_closed: true }))
+        Gt =>
+          Ok((Some(q), { lo: q, lo_closed: false, hi: 1.0, hi_closed: true, }))
         Ge => Ok((Some(q), Interval::closed(q, 1.0)))
         Ns => Err("unreachable")
       }
@@ -579,14 +595,18 @@ pub fn check_entry(entry : StatEntry, config : CheckConfig) -> CheckResult {
   }
   let zero = zero_decimal()
   let one = one_decimal()
-  let neg_one : DecimalLiteral = { ..one, negative: true, value: -1.0 }
+  let neg_one : DecimalLiteral = { ..one, negative: true, value: -1.0, }
   let (dom_lo, dom_hi) = match kind {
     F | Chi2 => {
       let lo = if cmp_decimal(s_lo_raw, zero) < 0 { zero } else { s_lo_raw }
       (lo, s_hi_raw)
     }
     R => {
-      let lo = if cmp_decimal(s_lo_raw, neg_one) < 0 { neg_one } else { s_lo_raw }
+      let lo = if cmp_decimal(s_lo_raw, neg_one) < 0 {
+        neg_one
+      } else {
+        s_lo_raw
+      }
       let hi = if cmp_decimal(s_hi_raw, one) > 0 { one } else { s_hi_raw }
       (lo, hi)
     }

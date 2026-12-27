@@ -26,15 +26,15 @@ fn is_word_char(ch : Char) -> Bool {
 ///|
 fn to_lower_ascii(ch : Char) -> Char {
   if ch >= 'A' && ch <= 'Z' {
-    Int::unsafe_to_char(ch.to_int() + 32)
+    Int32::unsafe_to_char(ch.to_int() + 32)
   } else {
     ch
   }
 }
 
 ///|
-fn slice_chars(chars : Array[Char], start : Int, end : Int) -> String {
-  let buf = StringBuilder::new()
+fn slice_chars(chars : Array[Char], start : Int32, end : Int32) -> String {
+  let buf = StringBuilder()
   for i in start..<end {
     buf.write_char(chars[i])
   }
@@ -56,7 +56,7 @@ fn trim_ascii_ws(s : String) -> String {
 }
 
 ///|
-fn skip_ws(chars : Array[Char], pos : Int) -> Int {
+fn skip_ws(chars : Array[Char], pos : Int32) -> Int32 {
   let mut i = pos
   while i < chars.length() && is_ws(chars[i]) {
     i += 1
@@ -65,7 +65,11 @@ fn skip_ws(chars : Array[Char], pos : Int) -> Int {
 }
 
 ///|
-fn match_ci_literal(chars : Array[Char], pos : Int, target : String) -> Int? {
+fn match_ci_literal(
+  chars : Array[Char],
+  pos : Int32,
+  target : String,
+) -> Int32? {
   let t = target.to_array()
   if pos + t.length() > chars.length() {
     return None
@@ -81,8 +85,8 @@ fn match_ci_literal(chars : Array[Char], pos : Int, target : String) -> Int? {
 ///|
 fn match_test_ident(
   chars : Array[Char],
-  pos : Int,
-) -> (@interval.TestKind, Int)? {
+  pos : Int32,
+) -> (@interval.TestKind, Int32)? {
   if pos > 0 && is_word_char(chars[pos - 1]) {
     return None
   }
@@ -120,7 +124,7 @@ fn match_test_ident(
 }
 
 ///|
-fn match_one_tailed_word(chars : Array[Char], pos : Int) -> Int? {
+fn match_one_tailed_word(chars : Array[Char], pos : Int32) -> Int32? {
   if pos > 0 && is_word_char(chars[pos - 1]) {
     return None
   }
@@ -138,9 +142,9 @@ fn match_one_tailed_word(chars : Array[Char], pos : Int) -> Int? {
 /// (with only ASCII whitespace in between, and after `min_start`).
 fn find_prefix_one_tailed(
   chars : Array[Char],
-  test_pos : Int,
-  min_start : Int,
-) -> Int? {
+  test_pos : Int32,
+  min_start : Int32,
+) -> Int32? {
   let mut end = test_pos
   while end > min_start && is_ws(chars[end - 1]) {
     end -= 1
@@ -163,7 +167,7 @@ fn find_prefix_one_tailed(
 ///|
 /// Check for suffix `(one-tailed)` / `(one-sided)` or `, one-tailed` / `, one-sided`
 /// immediately after the p-clause.
-fn match_suffix_one_tailed(chars : Array[Char], pos : Int) -> Int? {
+fn match_suffix_one_tailed(chars : Array[Char], pos : Int32) -> Int32? {
   let cur = skip_ws(chars, pos)
   if cur >= chars.length() {
     return None
@@ -208,7 +212,7 @@ fn is_token_delim(ch : Char) -> Bool {
 /// - keeps thousands-separator commas inside digits (e.g. `1,000`) intact so
 ///   parse_decimal rejects them rather than truncating to `1`;
 /// - stops before sentence-ending `.`, `!`, `?` or immediate `(` (e.g. `.018(one-tailed)`).
-fn read_value_token(chars : Array[Char], pos : Int) -> (String, Int) {
+fn read_value_token(chars : Array[Char], pos : Int32) -> (String, Int32) {
   let mut end = pos
   while end < chars.length() {
     let ch = chars[end]
@@ -272,7 +276,7 @@ fn is_numeric_candidate(tok : String) -> Bool {
 ///|
 fn split_comma_strings(s : String) -> Array[String] {
   let parts : Array[String] = []
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for ch in s {
     if ch == ',' {
       parts.push(trim_ascii_ws(buf.to_string()))
@@ -313,8 +317,8 @@ fn is_valid_chi2_n_clause(clause : String) -> Bool {
 ///|
 fn match_compare_op(
   chars : Array[Char],
-  pos : Int,
-) -> (@interval.CompareOp, Int)? {
+  pos : Int32,
+) -> (@interval.CompareOp, Int32)? {
   if pos >= chars.length() {
     return None
   }
@@ -340,7 +344,7 @@ fn match_compare_op(
 
 ///|
 /// Check if `pos` begins a new stat test (optionally prefixed with one-tailed/one-sided).
-fn starts_another_test(chars : Array[Char], pos : Int) -> Bool {
+fn starts_another_test(chars : Array[Char], pos : Int32) -> Bool {
   let mut cur = skip_ws(chars, pos)
   if match_one_tailed_word(chars, cur) is Some(after) {
     cur = skip_ws(chars, after)
@@ -369,7 +373,7 @@ fn starts_another_test(chars : Array[Char], pos : Int) -> Bool {
 
 ///|
 /// Try to consume one skippable named numeric clause like `d = 0.42` or `η² = .12`.
-fn try_skip_named_numeric(chars : Array[Char], pos : Int) -> Int? {
+fn try_skip_named_numeric(chars : Array[Char], pos : Int32) -> Int32? {
   let mut cur = skip_ws(chars, pos)
   let name_start = cur
   while cur < chars.length() &&
@@ -470,8 +474,7 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
             } else {
               parse_error = Some("too many arguments inside chi2(...)")
             }
-          Z =>
-            parse_error = Some("z-test must not specify degrees of freedom")
+          Z => parse_error = Some("z-test must not specify degrees of freedom")
         }
         cur = skip_ws(chars, close + 1)
       }
@@ -499,7 +502,11 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
             stat_raw: None,
             op: None,
             p_raw: None,
-            tail: if local_one_tailed { LocalOneTailed } else { Default },
+            tail: if local_one_tailed {
+              LocalOneTailed
+            } else {
+              Default
+            },
             parse_error: Some("missing statistic before next test"),
           })
           last_end = cur + 1
@@ -571,8 +578,10 @@ pub fn parse_apa_text(text : String) -> Array[@interval.StatEntry] {
         }
         // Check `p <op> <val>` or `p = ns`
         if to_lower_ascii(chars[after_comma]) == 'p' &&
-          (after_comma + 1 == chars.length() ||
-          !is_word_char(chars[after_comma + 1])) {
+          (
+            after_comma + 1 == chars.length() ||
+            !is_word_char(chars[after_comma + 1])
+          ) {
           let op_pos = skip_ws(chars, after_comma + 1)
           if match_compare_op(chars, op_pos) is Some((parsed_op, after_op)) {
             let val_pos = skip_ws(chars, after_op)

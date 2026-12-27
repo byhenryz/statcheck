@@ -1,12 +1,13 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct SummaryCounts {
-  total : Int
-  consistent : Int
-  consistent_by_rounding : Int
-  inconsistent : Int
-  decision_error : Int
-  incomplete : Int
-} derive(Eq, Debug)
+  total : Int32
+  consistent : Int32
+  consistent_by_rounding : Int32
+  inconsistent : Int32
+  decision_error : Int32
+  incomplete : Int32
+}
 
 ///|
 pub fn verdict_name(v : @interval.Verdict) -> String {
@@ -72,7 +73,7 @@ pub fn summarize(results : Array[@interval.CheckResult]) -> SummaryCounts {
 /// PRD §3 exit code policy:
 /// default exits 1 on Inconsistent or DecisionError;
 /// --strict also exits 1 on Incomplete; otherwise 0.
-pub fn exit_code(summary : SummaryCounts, strict : Bool) -> Int {
+pub fn exit_code(summary : SummaryCounts, strict : Bool) -> Int32 {
   if summary.inconsistent > 0 ||
     summary.decision_error > 0 ||
     (strict && summary.incomplete > 0) {
@@ -107,11 +108,11 @@ fn format_opt_double(v : Double?) -> String {
 }
 
 ///|
-fn hex_digit(n : Int) -> Char {
+fn hex_digit(n : Int32) -> Char {
   if n < 10 {
-    Int::unsafe_to_char('0'.to_int() + n)
+    Int32::unsafe_to_char('0'.to_int() + n)
   } else {
-    Int::unsafe_to_char('a'.to_int() + (n - 10))
+    Int32::unsafe_to_char('a'.to_int() + (n - 10))
   }
 }
 
@@ -160,7 +161,7 @@ pub fn format_text(
   config : @interval.CheckConfig,
   mode : String,
 ) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for r in results {
     buf.write_string(
       "line \{r.line} | \{verdict_name(r.verdict)} | \{r.snippet}\n",
@@ -189,7 +190,7 @@ pub fn format_json(
   strict : Bool,
 ) -> String {
   let s = summarize(results)
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string("{\n")
   buf.write_string("  \"mode\": ")
   write_json_string(buf, mode)
@@ -200,7 +201,9 @@ pub fn format_json(
   buf.write_string("  \"summary\": {\n")
   buf.write_string("    \"total\": \{s.total},\n")
   buf.write_string("    \"consistent\": \{s.consistent},\n")
-  buf.write_string("    \"consistent_by_rounding\": \{s.consistent_by_rounding},\n")
+  buf.write_string(
+    "    \"consistent_by_rounding\": \{s.consistent_by_rounding},\n",
+  )
   buf.write_string("    \"inconsistent\": \{s.inconsistent},\n")
   buf.write_string("    \"decision_error\": \{s.decision_error},\n")
   buf.write_string("    \"incomplete\": \{s.incomplete}\n")
@@ -226,7 +229,9 @@ pub fn format_json(
       buf.write_string("      \"op\": ")
       write_json_opt_string(buf, r.op.map(compare_op_name))
       buf.write_string(",\n")
-      buf.write_string("      \"reported_p\": \{format_opt_double(r.reported_p)},\n")
+      buf.write_string(
+        "      \"reported_p\": \{format_opt_double(r.reported_p)},\n",
+      )
       buf.write_string("      \"one_tailed\": \{r.one_tailed},\n")
       buf.write_string("      \"p_point\": \{format_opt_double(r.p_point)},\n")
       buf.write_string("      \"p_lo\": \{format_opt_double(r.p_lo)},\n")
