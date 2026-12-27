@@ -6,11 +6,12 @@
 
 | 包 | 职责 | 目标 |
 | --- | --- | --- |
-| `src/special` | 高精度 `ln_gamma`、Stirling 余项、`beta_inc_xy`、`gamma_q`、`erfc` 与 5 类分布尾部 $p$ 值 | Native、JS、Wasm-GC |
-| `src/interval` | 精确十进制字面解析、舍入区间构造、字面不等式开闭端点比较与 5 档判定 | Native、JS、Wasm-GC |
-| `src/parser` | APA 有界词法扫描器与结构化 CSV 统计表解析器（区分文件结构错误与行语义 `Incomplete`） | Native、JS、Wasm-GC |
-| `src/report` | 文本与 JSON 诊断报告格式化及退出码策略 | Native、JS、Wasm-GC |
-| `src/cmd/main` | Native CLI 入口（`check` / `table`）与极小 C I/O 桩 `file_io.c` | Native |
+| `src/`（根门面 `byhenryz/statcheck`） | 面向 `moon add` 用户的统一高层 API、分布尾部入口与可执行文档示例 | Native、JS、Wasm-GC、Wasm |
+| `src/special` | 高精度 `ln_gamma`、Stirling 余项、`beta_inc_xy`、`gamma_q`、`erfc` 与 5 类分布尾部 $p$ 值 | Native、JS、Wasm-GC、Wasm |
+| `src/interval` | 精确十进制字面解析、舍入区间构造、字面不等式开闭端点比较与 5 档判定 | Native、JS、Wasm-GC、Wasm |
+| `src/parser` | APA 有界词法扫描器与结构化 CSV 统计表解析器（区分文件结构错误与行语义 `Incomplete`） | Native、JS、Wasm-GC、Wasm |
+| `src/report` | 文本与 JSON 诊断报告格式化及退出码策略 | Native、JS、Wasm-GC、Wasm |
+| `src/cmd/main` | Native CLI 入口（`check` / `table` / `--version`）与极小 C I/O 桩 `file_io.c` | Native |
 
 模块名为 `byhenryz/statcheck`（Apache-2.0），4 个核心包仅依赖 `moonbitlang/core`。
 

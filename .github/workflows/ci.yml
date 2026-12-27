@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,59 +16,70 @@ defaults:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    name: verify (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install the verified MoonBit toolchain
+      - name: Install MoonBit toolchain (>= 1.0.0-rc3)
         run: |
-          # Pin the Gate 2 toolchain. The 1.0 candidate no longer reads moon.mod.json.
-          release=https://github.com/moonbit-community/moonbit-overlay/releases/download/v0.10.4%2B2cc641edf%2B75c7e1f
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 "$release/moonbit-linux-x86_64.tar.gz" -o moonbit-linux-x86_64.tar.gz
-          curl -fsSL --retry 3 "$release/moonbit-core.tar.gz" -o moonbit-core.tar.gz
-          sha256sum --check <<'CHECKSUMS'
-          31b7fc5cc78657964a6d545792ecd7fb8eed51b97c7431a17458b58734303381  moonbit-linux-x86_64.tar.gz
-          03ad55b99f3e431f3cb81b4e2bb28bb98173304e4a1b18a891ea027cabba5d1c  moonbit-core.tar.gz
-          CHECKSUMS
+          curl --fail --silent --show-error --location --retry 3 \
+            https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
-          export MOON_HOME="$RUNNER_TEMP/moonbit"
-          mkdir -p "$MOON_HOME/lib"
-          tar -xf moonbit-linux-x86_64.tar.gz -C "$MOON_HOME"
-          tar -xf moonbit-core.tar.gz -C "$MOON_HOME/lib"
-          chmod +x "$MOON_HOME"/bin/* "$MOON_HOME/bin/internal/tcc"
-          export PATH="$MOON_HOME/bin:$PATH"
-          moon -C "$MOON_HOME/lib/core" bundle --warn-list -a --all
-          echo "MOON_HOME=$MOON_HOME" >> "$GITHUB_ENV"
-          echo "$MOON_HOME/bin" >> "$GITHUB_PATH"
-
-      - name: Install the SciPy oracle dependency
-        run: python3 -m pip install scipy==1.18.0
-
-      - name: Check and test Native, JS, and Wasm-GC
+      - name: Verify MoonBit version >= 1.0.0-rc3
         run: |
           moon version --all
-          for target in native js wasm-gc; do
-            moon check --target "$target" --deny-warn
-            moon test --target "$target" --deny-warn
-          done
+          python3 - <<'PY'
+          import re, subprocess
+          out = subprocess.check_output(["moonc", "-v"], text=True).strip()
+          m = re.search(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?", out)
+          assert m, f"unexpected moonc version: {out}"
+          major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+          rc = int(m.group(4)) if m.group(4) is not None else 9999
+          assert (major, minor, patch, rc) >= (1, 0, 0, 3), f"moonc too old: {out}"
+          print(f"Verified moonc version: {out}")
+          PY
 
-      - name: Build the Native CLI
-        run: moon build --target native --deny-warn
-
-      - name: Verify example exit codes
+      - name: Format and interface check
         run: |
+          moon fmt
+          moon info
+          git diff --exit-code
+
+      - name: Check and test all targets (debug and release)
+        run: |
+          moon check --target all --deny-warn
+          moon test --target all --deny-warn
+          moon test --target all --release --deny-warn
+
+      - name: Build Native CLI (release)
+        run: moon build --target native --release --deny-warn
+
+      - name: Verify CLI version and example exit codes
+        run: |
+          bin=./_build/native/release/build/cmd/main/main.exe
+          "$bin" --version | grep -F 'statcheck 0.1.0'
+
           check_example() {
             local expected="$1" actual=0
             shift
-            moon run --target native src/cmd/main -- "$@" || actual=$?
+            "$bin" "$@" >/dev/null || actual=$?
             if [[ "$actual" -ne "$expected" ]]; then
               printf 'Example %s returned %s; expected %s\n' "$*" "$actual" "$expected" >&2
               return 1
@@ -79,5 +91,8 @@ jobs:
           check_example 0 table examples/table_clean.csv
           check_example 1 table examples/table_batch.csv --one-tailed --json
 
-      - name: Run the SciPy oracle and CLI regressions
-        run: python3 scripts/oracle_scipy.py
+      - name: Install SciPy oracle dependency
+        run: python3 -m pip install scipy
+
+      - name: Run SciPy oracle and CLI regressions
+        run: python3 scripts/oracle_scipy.py --bin ./_build/native/release/build/cmd/main/main.exe

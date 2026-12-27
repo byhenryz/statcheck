@@ -1,6 +1,6 @@
 # 第三方材料与改编声明
 
-项目的核心库、Native CLI 和原创测试采用 [Apache-2.0](LICENSE)。公开源码中另附一组采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt) 的 R5 改编测试，见 [src/parser/r_statcheck_golden_test.mbt](src/parser/r_statcheck_golden_test.mbt)。该文件带有 SPDX 标记、上游版权与无担保声明以及改编日期记录。它随 GitHub 源码分发，由 `moon test` 使用；`moon package` 的模块归档通过 `moon.mod.json` 排除该测试文件，归档保留本说明、上游版权声明与两份许可证文本。
+项目的核心库、Native CLI 和原创测试采用 [Apache-2.0](LICENSE)。公开源码中另附一组采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt) 的 R5 改编测试，见 [src/parser/r_statcheck_golden_test.mbt](src/parser/r_statcheck_golden_test.mbt)。该文件带有 SPDX 标记、上游版权与无担保声明以及改编日期记录。它随 GitHub 源码分发，由 `moon test` 使用；`moon package` 的模块归档通过 `.moonignore` 排除该测试文件，归档保留本说明、上游版权声明与两份许可证文本。
 
 ## R statcheck 1.6.1 的测试材料
 
@@ -38,6 +38,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - **2026-11-30**：MoonBit `statcheck` 项目（Hengrui Zhang / `byhenryz`）选取并调整部分 APA 输入，将预期结果改写为 MoonBit 断言，将上游 `error` 和 `decision_error` 标志映射到本项目的五档判定，并补充本项目边界用例。
 - **2026-12-03**：将该组改编测试从 `src/parser/parser_test.mbt` 迁至带 `SPDX-License-Identifier: GPL-3.0-only` 头的独立测试文件，随附 [LICENSES/GPL-3.0-only.txt](LICENSES/GPL-3.0-only.txt)。
 - **2026-12-04**：按 GPLv3 第 4、5 条随仓库保留上游 `inst/COPYRIGHT.txt` 原样版权与无担保声明（[LICENSES/R-statcheck-COPYRIGHT.txt](LICENSES/R-statcheck-COPYRIGHT.txt)），并在 `src/parser/r_statcheck_golden_test.mbt` 文件头及本文件中显式载明权利人 `Michèle B. Nuijten & Sacha Epskamp` 及版权原文。
+- **2026-12-27**：随工具链升级至 MoonBit `1.0.0-rc3` 执行 `moon fmt` 格式化，并通过 `.moonignore` 继续将该测试文件排除出 `mooncakes.io` 发布归档。
 
 ## 其他独立验证工具
 

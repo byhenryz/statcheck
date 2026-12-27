@@ -12,7 +12,7 @@
 
 ## 下一步及阻塞项
 
-- **当前第一步**：Gate 2 两项边界返工（stdout 断管 `SIGPIPE` 与 APA 畸形 `ns.5`）已完成并经三端 `--deny-warn`、README 样例与 R6 全量对拍复跑通过，现停在 **Gate 2 复验**，等待验收方终验放行。
+- **2026-12-27 12 月验收标准升级（`moonc >= 1.0.0-rc3` & `mooncakes.io`）**：从旧版 `v0.10.4` / `moon.mod.json` 全面迁移至 `moonc v1.0.0-rc3+59b6157b9` 与 `moon.mod`，适配 `pkgtype(kind: "executable")`、`pub extend CheckConfig with Default::{default}`、`StringBuilder()` 与测试包限定符；新增根门面 `src/statcheck.mbt`、可执行文档 `README.mbt.md`（`README.md -> README.mbt.md`）、全包 `pkg.generated.mbti` 与 `.moonignore`（继续将 GPL-3.0-only 的 `src/parser/r_statcheck_golden_test.mbt` 排除出 `mooncakes.io` 发布归档，同时保留完整本地/CI 测试与第三方版权声明）。四端 debug & release 全绿（`wasm`/`wasm-gc`/`js` 15/15、`native` 17/17），SciPy 300/300 + 30/30 + CLI 44/44 全通过，CI 升级为 `ubuntu-24.04` + `macos-latest` 双平台工作流。
 - **阻塞项**：无。`scripts/oracle_scipy.py` 仅在验收阶段需要带 `scipy` 的 Python 3 环境，不影响纯 MoonBit 核心库构建与 `moon test`。
 
 ## 最终交付物及复现入口
