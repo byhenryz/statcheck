@@ -1,0 +1,18 @@
+.DS_Store
+_build/
+target/
+target
+.mooncakes/
+.moonagent/
+__pycache__/
+*.pyc
+scripts/
+AGENTS.md
+PRD.md
+PROPOSAL.md
+REVIEW.md
+ROADMAP.md
+TECH_DESIGN.md
+
+# Exclude GPL-3.0-only adapted R statcheck golden test from the Apache-2.0 mooncakes.io package archive.
+src/parser/r_statcheck_golden_test.mbt

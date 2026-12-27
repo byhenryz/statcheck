@@ -1,0 +1,6 @@
+import {
+  "byhenryz/statcheck/interval",
+  "byhenryz/statcheck/parser",
+  "byhenryz/statcheck/report",
+  "byhenryz/statcheck/special",
+}

@@ -1,0 +1,143 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/statcheck/interval"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn check_entry(StatEntry, CheckConfig) -> CheckResult
+
+pub fn classify_intervals(Double, Double, Double, Interval, Double) -> Verdict
+
+pub fn cmp_abs(DecimalLiteral, DecimalLiteral) -> Int32
+
+pub fn cmp_decimal(DecimalLiteral, DecimalLiteral) -> Int32
+
+pub fn one_decimal() -> DecimalLiteral
+
+pub fn parse_decimal(String) -> Result[DecimalLiteral, DecimalError]
+
+pub fn zero_decimal() -> DecimalLiteral
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CheckConfig {
+  alpha : Double
+  one_tailed : Bool
+}
+pub fn CheckConfig::default() -> Self
+pub impl Default for CheckConfig
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CheckResult {
+  line : Int32
+  snippet : String
+  test_kind : TestKind?
+  df1 : Double?
+  df2 : Double?
+  stat : Double?
+  op : CompareOp?
+  reported_p : Double?
+  one_tailed : Bool
+  p_point : Double?
+  p_lo : Double?
+  p_hi : Double?
+  verdict : Verdict
+  reason : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CompareOp {
+  Eq
+  Lt
+  Le
+  Gt
+  Ge
+  Ns
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DecimalError {
+  InvalidSyntax(String)
+  Overflow(String)
+  Underflow(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct DecimalLiteral {
+  negative : Bool
+  int_digits : String
+  frac_digits : String
+  decimals : Int32
+  value : Double
+}
+pub fn DecimalLiteral::abs_literal(Self) -> Self
+pub fn DecimalLiteral::cmp_abs_one(Self) -> Int32
+pub fn DecimalLiteral::in_open_unit_interval(Self) -> Bool
+pub fn DecimalLiteral::in_signed_unit_interval(Self) -> Bool
+pub fn DecimalLiteral::in_unit_interval(Self) -> Bool
+pub fn DecimalLiteral::is_integer(Self) -> Bool
+pub fn DecimalLiteral::is_negative(Self) -> Bool
+pub fn DecimalLiteral::is_positive(Self) -> Bool
+pub fn DecimalLiteral::is_zero(Self) -> Bool
+pub fn DecimalLiteral::rounding_bounds(Self) -> Result[(Self, Self), DecimalError]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Interval {
+  lo : Double
+  lo_closed : Bool
+  hi : Double
+  hi_closed : Bool
+}
+pub fn Interval::closed(Double, Double) -> Self
+pub fn Interval::contains(Self, Double) -> Bool
+pub fn Interval::intersects(Self, Self) -> Bool
+pub fn Interval::is_empty(Self) -> Bool
+pub fn Interval::is_non_sig(Self, Double) -> Bool
+pub fn Interval::is_strictly_sig(Self, Double) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StatEntry {
+  line : Int32
+  snippet : String
+  test_kind : TestKind?
+  df1_raw : String?
+  df2_raw : String?
+  stat_raw : String?
+  op : CompareOp?
+  p_raw : String?
+  tail : TailSpec
+  parse_error : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TailSpec {
+  Default
+  Explicit(Bool)
+  LocalOneTailed
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TestKind {
+  T
+  F
+  Chi2
+  Z
+  R
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Consistent
+  ConsistentByRounding
+  Inconsistent
+  DecisionError
+  Incomplete
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,24 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/statcheck/parser"
+
+import {
+  "byhenryz/statcheck/interval",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse_apa_text(String) -> Array[@interval.StatEntry]
+
+pub fn parse_stat_csv(String) -> Result[Array[@interval.StatEntry], CsvStructureError]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CsvStructureError {
+  CsvStructureError(Int32, String)
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,52 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/statcheck"
+
+import {
+  "byhenryz/statcheck/interval",
+  "byhenryz/statcheck/parser",
+  "byhenryz/statcheck/report",
+  "byhenryz/statcheck/special",
+}
+
+// Values
+pub fn check_apa(String, config? : @interval.CheckConfig) -> Array[@interval.CheckResult]
+
+pub fn check_config(alpha? : Double, one_tailed? : Bool) -> @interval.CheckConfig
+
+pub fn check_csv(String, config? : @interval.CheckConfig) -> Result[Array[@interval.CheckResult], @parser.CsvStructureError]
+
+pub fn check_entry(@interval.StatEntry, config? : @interval.CheckConfig) -> @interval.CheckResult
+
+pub fn chi2_pvalue(Double, Double) -> Result[Double, @special.SpecialError]
+
+pub fn exit_code(@report.SummaryCounts, strict? : Bool) -> Int32
+
+pub fn f_pvalue(Double, Double, Double) -> Result[Double, @special.SpecialError]
+
+pub fn format_json(Array[@interval.CheckResult], config? : @interval.CheckConfig, mode? : String, strict? : Bool) -> String
+
+pub fn format_text(Array[@interval.CheckResult], config? : @interval.CheckConfig, mode? : String) -> String
+
+pub fn parse_apa_text(String) -> Array[@interval.StatEntry]
+
+pub fn parse_stat_csv(String) -> Result[Array[@interval.StatEntry], @parser.CsvStructureError]
+
+pub fn r_pvalue(Double, Double, one_tailed? : Bool) -> Result[Double, @special.SpecialError]
+
+pub fn summarize(Array[@interval.CheckResult]) -> @report.SummaryCounts
+
+pub fn t_pvalue(Double, Double, one_tailed? : Bool) -> Result[Double, @special.SpecialError]
+
+pub fn verdict_name(@interval.Verdict) -> String
+
+pub fn version() -> String
+
+pub fn z_pvalue(Double, one_tailed? : Bool) -> Result[Double, @special.SpecialError]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

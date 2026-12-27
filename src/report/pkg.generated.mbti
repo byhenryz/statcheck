@@ -1,0 +1,39 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/statcheck/report"
+
+import {
+  "byhenryz/statcheck/interval",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compare_op_name(@interval.CompareOp) -> String
+
+pub fn exit_code(SummaryCounts, Bool) -> Int32
+
+pub fn format_json(Array[@interval.CheckResult], @interval.CheckConfig, String, Bool) -> String
+
+pub fn format_text(Array[@interval.CheckResult], @interval.CheckConfig, String) -> String
+
+pub fn summarize(Array[@interval.CheckResult]) -> SummaryCounts
+
+pub fn test_kind_name(@interval.TestKind) -> String
+
+pub fn verdict_name(@interval.Verdict) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct SummaryCounts {
+  total : Int32
+  consistent : Int32
+  consistent_by_rounding : Int32
+  inconsistent : Int32
+  decision_error : Int32
+  incomplete : Int32
+}
+
+// Type aliases
+
+// Traits

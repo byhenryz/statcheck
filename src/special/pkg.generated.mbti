@@ -1,0 +1,45 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/statcheck/special"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn beta_inc(Double, Double, Double) -> Result[Double, SpecialError]
+
+pub fn beta_inc_xy(Double, Double, Double, Double) -> Result[Double, SpecialError]
+
+pub fn beta_inc_xy_limited(Double, Double, Double, Double, Int32) -> Result[Double, SpecialError]
+
+pub fn chi2_pvalue(Double, Double) -> Result[Double, SpecialError]
+
+pub fn erfc(Double) -> Result[Double, SpecialError]
+
+pub fn f_pvalue(Double, Double, Double) -> Result[Double, SpecialError]
+
+pub fn gamma_q(Double, Double) -> Result[Double, SpecialError]
+
+pub fn gamma_q_limited(Double, Double, Int32) -> Result[Double, SpecialError]
+
+pub fn ln_gamma(Double) -> Result[Double, SpecialError]
+
+pub fn r_pvalue(Double, Double, Bool) -> Result[Double, SpecialError]
+
+pub fn t_pvalue(Double, Double, Bool) -> Result[Double, SpecialError]
+
+pub fn z_pvalue(Double, Bool) -> Result[Double, SpecialError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum SpecialError {
+  InvalidParameter(String)
+  DidNotConverge(String)
+  PrecisionExhausted(String)
+}
+
+// Type aliases
+
+// Traits
