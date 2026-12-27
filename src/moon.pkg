@@ -1,6 +1,6 @@
 import {
-  "byhenryz/statcheck/interval",
-  "byhenryz/statcheck/parser",
-  "byhenryz/statcheck/report",
-  "byhenryz/statcheck/special",
+  "z2823253773-p/statcheck/interval",
+  "z2823253773-p/statcheck/parser",
+  "z2823253773-p/statcheck/report",
+  "z2823253773-p/statcheck/special",
 }

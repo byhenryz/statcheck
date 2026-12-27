@@ -135,6 +135,6 @@
 
 ## 12 月验收准备复核（2026-12-27，`moonc >= 1.0.0-rc3`）
 
-- **工具链迁移**：完成从 `v0.10.4` / `moon.mod.json` 到 `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` 与 `moon.mod` 的迁移，适配 `pkgtype(kind: "executable")`、`Default` 方法导出、`StringBuilder()` 与黑盒测试显式包前缀，保留 `byhenryz/statcheck` 模块命名空间，生成全包 `pkg.generated.mbti`。
+- **工具链迁移**：完成从 `v0.10.4` / `moon.mod.json` 到 `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9` 与 `moon.mod` 的迁移，适配 `pkgtype(kind: "executable")`、`Default` 方法导出、`StringBuilder()` 与黑盒测试显式包前缀，使用 `z2823253773-p/statcheck` 模块命名空间（对齐绑定至 `byhenryz` 的 Mooncakes 账号），生成全包 `pkg.generated.mbti`。
 - **许可证隔离复核**：`.moonignore` 将 GPL-3.0-only 改编测试 `src/parser/r_statcheck_golden_test.mbt` 排除出 `mooncakes.io` 发布归档；经 `moon package --list` 核实，发布 zip 不含该测试文件且完整保留 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`LICENSES/GPL-3.0-only.txt` 与 `LICENSES/R-statcheck-COPYRIGHT.txt`，同时 `moon test` 在仓库内完整执行 24 条 R 1.6.1 黄金用例。
 - **四端与 R6 复验**：`moon fmt && moon info` 干净，`moon check --target all --deny-warn`、`moon test --target all --deny-warn` 与 `moon test --target all --release --deny-warn` 全绿（`wasm`/`wasm-gc`/`js` 15/15、`native` 17/17）；`scripts/oracle_scipy.py`（Native `--release`）通过 300/300 数值 + 30/30 一致性 + 44/44 CLI 端到端；CI 升级为 `ubuntu-24.04` + `macos-latest` 双平台工作流。

@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "byhenryz/statcheck/report"
+package "z2823253773-p/statcheck/report"
 
 import {
-  "byhenryz/statcheck/interval",
   "moonbitlang/core/debug",
+  "z2823253773-p/statcheck/interval",
 }
 
 // Values

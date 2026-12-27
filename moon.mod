@@ -1,4 +1,4 @@
-name = "byhenryz/statcheck"
+name = "z2823253773-p/statcheck"
 
 version = "0.1.0"
 

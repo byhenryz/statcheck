@@ -1,4 +1,4 @@
 import {
   "moonbitlang/core/string",
-  "byhenryz/statcheck/special",
+  "z2823253773-p/statcheck/special",
 }

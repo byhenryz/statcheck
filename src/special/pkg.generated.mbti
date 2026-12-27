@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "byhenryz/statcheck/special"
+package "z2823253773-p/statcheck/special"
 
 import {
   "moonbitlang/core/debug",

@@ -2,7 +2,7 @@
 
 **statcheck** 是一个纯 MoonBit 实现的**论文统计报告 $p$ 值一致性复核器**（含 Native CLI，对标 R `statcheck` 1.6.1 与 Python `scipy.stats`）。它结合自研高精度特殊函数尾部计算与精确十进制字面舍入区间算术，从 APA 正文或结构化 CSV 统计表提取检验条目，重算点估计与可行区间 `[p_lo, p_hi]`，输出 5 档诊断结果。
 
-- **Package Registry**: [byhenryz/statcheck on mooncakes.io](https://mooncakes.io/docs/byhenryz/statcheck)
+- **Package Registry**: [z2823253773-p/statcheck on mooncakes.io](https://mooncakes.io/docs/z2823253773-p/statcheck)
 - **GitHub Repository**: [https://github.com/byhenryz/statcheck](https://github.com/byhenryz/statcheck)
 - **Toolchain**: MoonBit `moonc >= 1.0.0-rc3` · 零外部 Mooncakes 依赖（仅依赖 `moonbitlang/core`）· `Apache-2.0`
 
@@ -11,10 +11,10 @@
 ### 作为 MoonBit 库引入
 
 ```bash
-moon add byhenryz/statcheck
+moon add z2823253773-p/statcheck
 ```
 
-在 `moon.pkg` 中引入根门面包 `"byhenryz/statcheck"`（或按需直接引入子包 `special` / `interval` / `parser` / `report`）。
+在 `moon.pkg` 中引入根门面包 `"z2823253773-p/statcheck"`（或按需直接引入子包 `special` / `interval` / `parser` / `report`）。
 
 ### 从源码构建 Native CLI
 
@@ -114,7 +114,7 @@ STATCHECK=./_build/native/release/build/cmd/main/main.exe
 
 | 包路径 | 职责 | 目标后端 |
 | :--- | :--- | :--- |
-| `src/`（根门面 `byhenryz/statcheck`） | 面向 `moon add` 用户的统一高层 API、分布尾部入口与可执行文档示例 | Wasm / Wasm-GC / JS / Native |
+| `src/`（根门面 `z2823253773-p/statcheck`） | 面向 `moon add` 用户的统一高层 API、分布尾部入口与可执行文档示例 | Wasm / Wasm-GC / JS / Native |
 | `src/special` | 高精度 `ln_gamma`、`beta_inc_xy`、`gamma_q`、`erfc` 与 5 类分布尾部计算 | Wasm / Wasm-GC / JS / Native |
 | `src/interval` | `DecimalLiteral` 精确十进制解析、舍入区间构造与五档比较器 | Wasm / Wasm-GC / JS / Native |
 | `src/parser` | 有界 APA 词法扫描器与升序首错行 CSV 统计表解析器 | Wasm / Wasm-GC / JS / Native |
