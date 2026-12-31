@@ -1,4 +1,5 @@
 ///|
+/// Supported statistical test family (`t`, `F`, `chi2`, `z`, or `r`).
 #derive(Eq, Debug)
 pub(all) enum TestKind {
   T
@@ -9,6 +10,7 @@ pub(all) enum TestKind {
 }
 
 ///|
+/// Comparison operator reported alongside a p-value (`=`, `<`, `<=`, `>`, `>=`, `ns`).
 #derive(Eq, Debug)
 pub(all) enum CompareOp {
   Eq
@@ -20,6 +22,7 @@ pub(all) enum CompareOp {
 }
 
 ///|
+/// Tail-direction specification carried by an extracted test entry.
 #derive(Eq, Debug)
 pub(all) enum TailSpec {
   Default
@@ -28,6 +31,7 @@ pub(all) enum TailSpec {
 }
 
 ///|
+/// Five-tier p-value consistency diagnostic verdict.
 #derive(Eq, Debug)
 pub(all) enum Verdict {
   Consistent
@@ -48,17 +52,20 @@ pub(all) struct Interval {
 }
 
 ///|
+/// Construct a closed real interval `[lo, hi]`.
 pub fn Interval::closed(lo : Double, hi : Double) -> Interval {
   { lo, lo_closed: true, hi, hi_closed: true, }
 }
 
 ///|
+/// Return true iff the interval contains no real points.
 pub fn Interval::is_empty(self : Interval) -> Bool {
   self.lo > self.hi ||
   (self.lo == self.hi && !(self.lo_closed && self.hi_closed))
 }
 
 ///|
+/// Return true iff finite point `x` lies inside `self` respecting open/closed endpoints.
 pub fn Interval::contains(self : Interval, x : Double) -> Bool {
   if self.is_empty() || !is_finite(x) {
     return false
@@ -69,6 +76,7 @@ pub fn Interval::contains(self : Interval, x : Double) -> Bool {
 }
 
 ///|
+/// Return true iff `self` and `other` have a non-empty intersection respecting open/closed endpoints.
 pub fn Interval::intersects(self : Interval, other : Interval) -> Bool {
   if self.is_empty() || other.is_empty() {
     return false
@@ -128,6 +136,7 @@ pub fn classify_intervals(
 }
 
 ///|
+/// Extracted statistical test record from APA prose or a CSV table row.
 #derive(Eq, Debug)
 pub(all) struct StatEntry {
   line : Int32
@@ -143,6 +152,7 @@ pub(all) struct StatEntry {
 }
 
 ///|
+/// Verification configuration specifying significance threshold `alpha` and default tail mode.
 #derive(Eq, Debug)
 pub(all) struct CheckConfig {
   alpha : Double
@@ -158,6 +168,7 @@ pub impl Default for CheckConfig with fn default() {
 }
 
 ///|
+/// Complete five-tier verification outcome for a single statistical entry.
 #derive(Eq, Debug)
 pub(all) struct CheckResult {
   line : Int32

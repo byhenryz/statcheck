@@ -6,7 +6,7 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
       "check", "paper.txt", "--alpha", "0.01", "--one-tailed", "--json", "--strict",
     ]) {
     Ok(Run(o)) => {
-      assert_eq(o.mode, Check)
+      assert_true(o.mode is Check)
       assert_eq(o.input_path, "paper.txt")
       assert_eq(o.alpha, 0.01)
       assert_eq(o.one_tailed, true)
@@ -17,7 +17,7 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
   }
   match parse_cli_args(["table", "--alpha=.05", "stats.csv"]) {
     Ok(Run(o)) => {
-      assert_eq(o.mode, Table)
+      assert_true(o.mode is Table)
       assert_eq(o.input_path, "stats.csv")
       assert_eq(o.alpha, 0.05)
       assert_eq(o.one_tailed, false)
@@ -26,9 +26,9 @@ test "CLI arg parsing accepts check/table options and rejects bad, duplicate, mi
     }
     _ => fail("expected valid table command")
   }
-  assert_eq(parse_cli_args(["--help"]), Ok(Help))
-  assert_eq(parse_cli_args(["--version"]), Ok(Version))
-  assert_eq(parse_cli_args(["-V"]), Ok(Version))
+  assert_true(parse_cli_args(["--help"]) is Ok(Help))
+  assert_true(parse_cli_args(["--version"]) is Ok(Version))
+  assert_true(parse_cli_args(["-V"]) is Ok(Version))
 
   // Invalid / missing / duplicate options -> Err (exit 2)
   assert_true(parse_cli_args([]) is Err(_))

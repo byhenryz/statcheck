@@ -1,4 +1,6 @@
 ///|
+/// Error returned by special-function and distribution evaluators on invalid
+/// domains, non-convergence, or IEEE-754 precision exhaustion.
 #derive(Eq, Debug)
 pub(all) enum SpecialError {
   InvalidParameter(String)

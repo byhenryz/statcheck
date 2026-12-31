@@ -1,4 +1,5 @@
 ///|
+/// Structural CSV error carrying the earliest offending 1-based physical line number.
 #derive(Eq, Debug)
 pub(all) suberror CsvStructureError {
   CsvStructureError(Int32, String)

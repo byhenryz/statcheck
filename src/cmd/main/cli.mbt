@@ -7,18 +7,16 @@ const USAGE : String =
   #|
 
 ///|
-const VERSION_TEXT : String = "statcheck 0.1.0\n"
+const VERSION_TEXT : String = "statcheck 0.1.1\n"
 
 ///|
-#derive(Eq, Debug)
-enum Mode {
+priv enum Mode {
   Check
   Table
 }
 
 ///|
-#derive(Eq, Debug)
-struct CliOptions {
+priv struct CliOptions {
   mode : Mode
   input_path : String
   alpha : Double
@@ -28,16 +26,14 @@ struct CliOptions {
 }
 
 ///|
-#derive(Eq, Debug)
-enum ParsedCommand {
+priv enum ParsedCommand {
   Help
   Version
   Run(CliOptions)
 }
 
 ///|
-#derive(Eq, Debug)
-struct CliOutcome {
+priv struct CliOutcome {
   exit_code : Int32
   stdout_text : String
   stderr_text : String

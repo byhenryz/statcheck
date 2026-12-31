@@ -1,5 +1,7 @@
 # statcheck
 
+[![CI](https://github.com/byhenryz/statcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/byhenryz/statcheck/actions/workflows/ci.yml)
+
 **statcheck** 是一个纯 MoonBit 实现的**论文统计报告 $p$ 值一致性复核器**（含 Native CLI，对标 R `statcheck` 1.6.1 与 Python `scipy.stats`）。它结合自研高精度特殊函数尾部计算与精确十进制字面舍入区间算术，从 APA 正文或结构化 CSV 统计表提取检验条目，重算点估计与可行区间 `[p_lo, p_hi]`，输出 5 档诊断结果。
 
 - **Package Registry**: [z2823253773-p/statcheck on mooncakes.io](https://mooncakes.io/docs/z2823253773-p/statcheck)

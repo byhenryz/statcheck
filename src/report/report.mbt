@@ -1,4 +1,5 @@
 ///|
+/// Aggregated counts across all five verification verdict categories.
 #derive(Eq, Debug)
 pub(all) struct SummaryCounts {
   total : Int32
@@ -10,6 +11,7 @@ pub(all) struct SummaryCounts {
 }
 
 ///|
+/// Return the canonical name of a `Verdict`.
 pub fn verdict_name(v : @interval.Verdict) -> String {
   match v {
     Consistent => "Consistent"
@@ -21,6 +23,7 @@ pub fn verdict_name(v : @interval.Verdict) -> String {
 }
 
 ///|
+/// Return the canonical name of a `TestKind`.
 pub fn test_kind_name(k : @interval.TestKind) -> String {
   match k {
     T => "t"
@@ -32,6 +35,7 @@ pub fn test_kind_name(k : @interval.TestKind) -> String {
 }
 
 ///|
+/// Return the canonical string representation of a `CompareOp`.
 pub fn compare_op_name(op : @interval.CompareOp) -> String {
   match op {
     Eq => "="
@@ -44,6 +48,7 @@ pub fn compare_op_name(op : @interval.CompareOp) -> String {
 }
 
 ///|
+/// Tally verdict counts across an ordered array of `CheckResult` records.
 pub fn summarize(results : Array[@interval.CheckResult]) -> SummaryCounts {
   let mut consistent = 0
   let mut consistent_by_rounding = 0

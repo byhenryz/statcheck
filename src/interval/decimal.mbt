@@ -1,4 +1,5 @@
 ///|
+/// Error returned when parsing a fixed-point decimal literal fails.
 #derive(Eq, Debug)
 pub(all) enum DecimalError {
   InvalidSyntax(String)
@@ -142,21 +143,25 @@ fn format_decimal_parts(
 }
 
 ///|
+/// Return true iff the decimal literal represents exact zero.
 pub fn DecimalLiteral::is_zero(self : DecimalLiteral) -> Bool {
   self.int_digits == "0" && all_zeros(self.frac_digits)
 }
 
 ///|
+/// Return true iff the decimal literal is strictly greater than zero.
 pub fn DecimalLiteral::is_positive(self : DecimalLiteral) -> Bool {
   !self.negative && !self.is_zero()
 }
 
 ///|
+/// Return true iff the decimal literal is strictly less than zero.
 pub fn DecimalLiteral::is_negative(self : DecimalLiteral) -> Bool {
   self.negative && !self.is_zero()
 }
 
 ///|
+/// Return true iff the decimal literal has zero fractional part.
 pub fn DecimalLiteral::is_integer(self : DecimalLiteral) -> Bool {
   all_zeros(self.frac_digits)
 }
@@ -381,6 +386,7 @@ pub fn cmp_decimal(a : DecimalLiteral, b : DecimalLiteral) -> Int32 {
 }
 
 ///|
+/// Construct the exact decimal literal `0`.
 pub fn zero_decimal() -> DecimalLiteral {
   {
     negative: false,
@@ -392,6 +398,7 @@ pub fn zero_decimal() -> DecimalLiteral {
 }
 
 ///|
+/// Construct the exact decimal literal `1`.
 pub fn one_decimal() -> DecimalLiteral {
   {
     negative: false,
@@ -403,6 +410,7 @@ pub fn one_decimal() -> DecimalLiteral {
 }
 
 ///|
+/// Return the non-negative magnitude of `self` preserving decimal places.
 pub fn DecimalLiteral::abs_literal(self : DecimalLiteral) -> DecimalLiteral {
   { ..self, negative: false, value: self.value.abs(), }
 }

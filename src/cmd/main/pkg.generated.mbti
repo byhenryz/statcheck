@@ -1,26 +1,11 @@
 // Generated file, DON'T EDIT IT
 package "z2823253773-p/statcheck/cmd/main"
 
-import {
-  "moonbitlang/core/debug",
-}
-
 // Values
 
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
-type CliOptions
-
-#derive(Eq, @debug.Debug)
-type CliOutcome
-
-#derive(Eq, @debug.Debug)
-type Mode
-
-#derive(Eq, @debug.Debug)
-type ParsedCommand
 
 // Type aliases
 
